@@ -1,4 +1,4 @@
-# Sahig Design and Build: new homepage
+# Sahig Design and Construction: new homepage
 
 Homepage design for the new sahig.ca. This is a prototype and is not live yet.
 
