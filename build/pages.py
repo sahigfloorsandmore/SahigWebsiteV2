@@ -1,0 +1,253 @@
+"""Builds /blog, /about, /services, sitemap.xml and robots.txt as plain HTML.
+
+Run from anywhere:  python build/pages.py
+Text lives in build/articles/*.md and build/services.py. No packages needed.
+Add --preview FOLDER to write a copy whose links end in index.html.
+"""
+import html, json, re, sys
+from datetime import date
+from pathlib import Path
+from services import SERVICES, STEPS
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://sahig.ca"
+PREVIEW = Path(sys.argv[sys.argv.index("--preview") + 1]) if "--preview" in sys.argv else None
+OUT = PREVIEW or ROOT
+UPDATED = "2026-12-30"  # change when the About or service text changes
+NAME = "Sahig Design and Construction"
+CITIES = ["Vancouver", "Burnaby", "Surrey", "White Rock", "Richmond", "Delta", "North Vancouver", "West Vancouver", "Coquitlam", "Port Coquitlam", "Port Moody", "New Westminster", "Langley", "Abbotsford", "Maple Ridge", "Pitt Meadows", "Mission", "Chilliwack"]
+e = html.escape
+ALTS = json.loads((Path(__file__).parent / "photos.json").read_text(encoding="utf-8"))
+SIZE = {k: v[1:] for k, v in ALTS.items()}
+ALT = {k: v[0] for k, v in ALTS.items()}
+
+
+def link(depth, path=""):
+    """Relative link to a page, from a page `depth` folders down."""
+    page, _, frag = path.partition("#")
+    up = "../" * depth
+    if PREVIEW:
+        page = (page + "/" if page else "") + "index.html"
+    return (up + page or "./") + (f"#{frag}" if frag else "")
+
+
+def img(depth, name, sizes="", lazy=True, cls=""):
+    w, h = SIZE[name]
+    return (f'<img src="{"../" * depth}portfolio/{name}.webp" width="{w}" height="{h}" alt="{e(ALT[name])}"'
+            + (f' class="{cls}"' if cls else "") + (' loading="lazy"' if lazy else ' fetchpriority="high"') + ">")
+
+
+def inline(text, depth):
+    text = e(text, quote=False)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    return re.sub(r"\[(.+?)\]\(estimate\)", lambda m: f'<a href="{link(depth, "#estimate")}">{m[1]}</a>', text)
+
+
+def slugify(t):
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+
+
+def markdown(text, depth):
+    out, toc, block, kind = [], [], [], None
+
+    def flush():
+        nonlocal block, kind
+        if kind in ("ul", "ol"):
+            out.append(f"<{kind}>" + "".join(f"<li>{inline(x, depth)}</li>" for x in block) + f"</{kind}>")
+        elif kind == "table":
+            rows = [[c.strip() for c in r.strip("|").split("|")] for r in block]
+            head = "".join(f'<th scope="col">{inline(c, depth)}</th>' for c in rows[0])
+            body = "".join("<tr>" + f'<th scope="row">{inline(r[0], depth)}</th>' + "".join(f"<td>{inline(c, depth)}</td>" for c in r[1:]) + "</tr>" for r in rows[1:])
+            out.append(f'<div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+        block, kind = [], None
+
+    for line in text.split("\n"):
+        line = line.strip()
+        now = "ul" if line.startswith("- ") else "ol" if line.startswith("1. ") else "table" if line.startswith("|") else None
+        # "### 1. Title" is a heading, not a list
+        if now != kind:
+            flush()
+        if now:
+            kind = now
+            block.append(line[2:] if now == "ul" else line[3:] if now == "ol" else line)
+        elif line.startswith("### "):
+            out.append(f"<h3>{inline(line[4:], depth)}</h3>")
+        elif line.startswith("## "):
+            sid = slugify(line[3:])
+            toc.append((sid, line[3:]))
+            out.append(f'<h2 id="{sid}">{inline(line[3:], depth)}</h2>')
+        elif line:
+            out.append(f"<p>{inline(line, depth)}</p>")
+    flush()
+    return "\n".join(out), toc
+
+
+def crumbs(depth, trail):
+    parts = [("Home", "")] + trail
+    items = "".join(f'<li><a href="{link(depth, p)}">{e(n)}</a></li>' if i < len(parts) - 1 else f'<li aria-current="page">{e(n)}</li>' for i, (n, p) in enumerate(parts))
+    data = {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": f"{SITE}/{p}"} for i, (n, p) in enumerate(parts)]}
+    return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>', data
+
+
+def page(path, title, description, body, graph, image="open-plan-kitchen-living-room-renovation", kind="website"):
+    depth = path.count("/") + 1
+    up = "../" * depth
+    u = lambda p="": link(depth, p)
+    url = f"{SITE}/{path}"
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+    services = "".join(f'<a href="{u("services/" + s["slug"])}">{e(s["name"])}</a>' for s in SERVICES)
+    here = lambda p: ' aria-current="page"' if path == p else ""
+    doc = f"""<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>{e(title)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{e(description)}">
+<link rel="canonical" href="{url}">
+<meta name="robots" content="max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="{kind}">
+<meta property="og:site_name" content="{NAME}">
+<meta property="og:locale" content="en_CA">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(description)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}/portfolio/{image}.webp">
+<meta name="theme-color" content="#0c0d0b">
+<link rel="icon" href="{up}favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 256x256">
+<link rel="icon" type="image/svg+xml" href="{up}logo/favicon.svg">
+<link rel="apple-touch-icon" href="{up}logo/phone-home-screen-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&amp;display=swap">
+<link rel="stylesheet" href="{up}style.css">
+<link rel="stylesheet" href="{up}pages.css">
+<script type="application/ld+json">{data}</script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the page</a>
+<header>
+  <a class="mark" href="{u()}" aria-label="{NAME}, home"><img src="{up}logo/sahig-wordmark-dark.svg" alt="" width="115" height="34"><span aria-hidden="true">Design<br>and Construction</span></a>
+  <nav aria-label="Main"><a href="{u("services")}"{here("services")}>Services</a><a href="{u("#projects")}">Portfolio</a><a href="{u("blog")}"{here("blog")}>Guides</a><a href="{u("about")}"{here("about")}>About</a></nav>
+  <a class="tel" href="tel:+17789567287">(778) 956-7287</a>
+  <a class="btn go" href="{u("#estimate")}">Free estimate</a>
+</header>
+<main id="main">
+{body}
+</main>
+<div id="rest">
+<section class="ask"><div><h2>What should we build?</h2><p>Tell us about the space. The visit and the estimate are free.</p></div>
+  <div class="cta"><a class="btn big go" href="{u("#estimate")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></section>
+<footer>
+  <p class="mark"><img src="{up}logo/sahig-logo-design-and-construction-dark.svg" alt="{NAME}" width="250" height="93" loading="lazy"></p>
+  <p>31053 Peardonville Rd, Abbotsford, BC V2T 6K4<br><a href="tel:+17789567287">(778) 956-7287</a><br><a href="mailto:mark@sahig.ca">mark@sahig.ca</a>, <a href="mailto:admin@sahig.ca">admin@sahig.ca</a>, <a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a></p>
+  <nav aria-label="Footer"><a href="{u("#projects")}">Portfolio</a><a href="{u("services")}">Services</a><a href="{u("blog")}">Blog</a><a href="{u("about")}">About</a><a href="{u("#estimate")}">Estimate</a></nav>
+  <nav class="all" aria-label="All services">{services}</nav>
+  <p>© 2026 Sahig Floors and More Ltd., operating as {NAME}.</p>
+</footer>
+</div>
+</body>
+</html>
+"""
+    f = OUT / path / "index.html"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(doc, encoding="utf-8", newline="\n")
+    PAGES.append((url, kind_date.get(path, UPDATED)))
+
+
+PAGES, kind_date = [], {}
+BUSINESS = {"@type": "HomeAndConstructionBusiness", "@id": f"{SITE}/#business", "name": NAME, "alternateName": "Sahig Floors and More", "legalName": "Sahig Floors and More Ltd.", "url": f"{SITE}/", "telephone": "+1-778-956-7287",
+            "address": {"@type": "PostalAddress", "streetAddress": "31053 Peardonville Rd", "addressLocality": "Abbotsford", "addressRegion": "BC", "postalCode": "V2T 6K4", "addressCountry": "CA"}}
+
+# articles
+ARTICLES = []
+for f in (Path(__file__).parent / "articles").glob("*.md"):
+    head, body = f.read_text(encoding="utf-8").split("\n\n", 1)
+    a = dict(l.split(": ", 1) for l in head.split("\n"))
+    a.update(slug=f.stem, body=body, day=date.fromisoformat(a["date"]), minutes=max(2, round(len(body.split()) / 220)))
+    ARTICLES.append(a)
+ARTICLES.sort(key=lambda a: a["title"])
+ARTICLES.sort(key=lambda a: a["day"], reverse=True)
+BY = {a["slug"]: a for a in ARTICLES}
+SERVICE = {s["slug"]: s for s in SERVICES}
+nice = lambda d: f"{d:%B} {d.day}, {d.year}"
+
+
+def card(depth, a, tag="h2"):
+    return f'<li><a href="{link(depth, "blog/" + a["slug"])}">{img(depth, a["image"])}<{tag}>{e(a["title"])}</{tag}></a><p>{e(a["description"])}</p><p class="when">{e(a["topic"])}, <time datetime="{a["date"]}">{nice(a["day"])}</time></p></li>'
+
+
+for a in ARTICLES:
+    path = "blog/" + a["slug"]
+    kind_date[path] = a["date"]
+    text, toc = markdown(a["body"], 2)
+    nav, trail = crumbs(2, [("Blog", "blog"), (a["title"], path)])
+    s = SERVICE[a["service"]]
+    more = [x for x in ARTICLES if x is not a][:3]
+    contents = "".join(f'<li><a href="#{i}">{e(t)}</a></li>' for i, t in toc)
+    body = f"""<article class="post">
+<div class="title band">{nav}<h1>{e(a["title"])}</h1><p class="lede">{e(a["description"])}</p>
+<p class="when">By Sahig, <time datetime="{a["date"]}">{nice(a["day"])}</time>, {a["minutes"]} minute read</p></div>
+<figure class="lead">{img(2, a["image"], lazy=False)}<figcaption>{e(ALT[a["image"]])}</figcaption></figure>
+<div class="read band"><details class="toc" open><summary>In this guide</summary><ol>{contents}</ol></details>
+<div class="text">
+{text}
+<aside><h2>We do this work</h2><p>{e(s["lead"])}</p><p><a href="{link(2, "services/" + s["slug"])}">{e(s["name"])}</a></p></aside>
+</div></div></article>
+<section class="band more-guides"><h2>More guides</h2><ul class="cards">{"".join(card(2, x, "h3") for x in more)}</ul></section>"""
+    page(path, f'{a["title"]} | Sahig' if len(a["title"]) < 60 else a["title"], a["description"], body, [
+        {"@type": "BlogPosting", "@id": f"{SITE}/{path}#article", "headline": a["title"], "description": a["description"], "datePublished": a["date"], "articleSection": a["topic"], "inLanguage": "en-CA",
+         "image": f'{SITE}/portfolio/{a["image"]}.webp', "mainEntityOfPage": f"{SITE}/{path}", "author": {"@id": f"{SITE}/#business"}, "publisher": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], a["image"], "article")
+
+nav, trail = crumbs(1, [("Blog", "blog")])
+page("blog", "Renovation Guides for BC Homeowners | Sahig Blog", "Guides from our crew on renovation timelines, design-build, tile, heated floors, decks and ducts for homes in Metro Vancouver and the Fraser Valley.",
+     f'<div class="title band">{nav}<h1>Renovation guides from our crew</h1><p class="lede">Timelines, permits, tile, decks and ducts, explained by the people who do the work.</p></div><section class="band list"><h2 class="vh">All guides</h2><ul class="cards">{"".join(card(1, a, "h3") for a in ARTICLES)}</ul></section>',
+     [{"@type": "Blog", "@id": f"{SITE}/blog#blog", "name": "Sahig renovation guides", "url": f"{SITE}/blog", "publisher": {"@id": f"{SITE}/#business"}, "blogPost": [{"@type": "BlogPosting", "headline": a["title"], "url": f'{SITE}/blog/{a["slug"]}', "datePublished": a["date"]} for a in ARTICLES]}, trail, BUSINESS])
+
+# services
+for s in SERVICES:
+    path = "services/" + s["slug"]
+    nav, trail = crumbs(2, [("Services", "services"), (s["name"], path)])
+    offer = "".join(f"<li><h3>{e(t)}</h3><p>{e(d)}</p></li>" for t, d in s["offer"])
+    photos = "".join(f'<li><figure>{img(2, n)}<figcaption>{e(c)}</figcaption></figure></li>' for n, c in s["photos"])
+    facts = "".join(f"<div><dt>{e(t)}</dt><dd>{e(d)}</dd></div>" for t, d in s["facts"])
+    steps = "".join(f"<li><b>{e(t)}</b><span>{e(d)}</span></li>" for t, d in STEPS)
+    faq = "".join(f"<dt>{e(q)}</dt><dd>{e(x)}</dd>" for q, x in s["faq"])
+    guides = "".join(f'<li><a href="{link(2, "blog/" + g)}">{e(BY[g]["title"])}</a></li>' for g in s["guides"])
+    others = "".join(f'<li><a href="{link(2, "services/" + o["slug"])}">{e(o["name"])}</a></li>' for o in SERVICES if o is not s)
+    review = f'<section class="band quote"><blockquote><p>{e(s["review"][0])}</p><footer>{e(s["review"][1])}, reviewing MCN, our company</footer></blockquote></section>' if "review" in s else ""
+    extra = f'<a class="line" href="{s["link"][1]}">{e(s["link"][0])}</a>' if "link" in s else '<a class="line" href="tel:+17789567287">Call (778) 956-7287</a>'
+    body = f"""<section class="hero"><div>{nav}<h1>{e(s["h1"])}</h1><p>{e(s["lead"])}</p><div class="cta"><a class="btn big go" href="{link(2, "#estimate")}">Get my free estimate</a>{extra}</div></div>{img(2, s["photo"], lazy=False)}</section>
+<section class="band offer"><h2>What we do</h2><ul>{offer}</ul></section>
+{f'<section class="band shots"><h2>From our projects</h2><ul tabindex="0" aria-label="Project photos">{photos}</ul></section>' if photos else ""}
+<section class="band facts"><h2>{e(s["facts_title"])}</h2><dl>{facts}</dl></section>
+{review}
+<section class="band runs"><h2>How your project runs</h2><ol>{steps}</ol></section>
+<section class="band split asked"><div><h2>Questions people ask</h2><dl>{faq}</dl></div><div>{f'<h2>Read more</h2><ul class="guides">{guides}</ul>' if guides else ""}<h2>Other services</h2><ul class="others">{others}</ul></div></section>"""
+    page(path, s["title"], s["description"], body, [
+        {"@type": "Service", "@id": f"{SITE}/{path}#service", "name": s["name"], "description": s["description"], "url": f"{SITE}/{path}", "image": f'{SITE}/portfolio/{s["photo"]}.webp', "provider": {"@id": f"{SITE}/#business"}, "areaServed": CITIES}, trail, BUSINESS], s["photo"])
+
+nav, trail = crumbs(1, [("Services", "services")])
+cards = "".join(f'<li><a href="{link(1, "services/" + s["slug"])}">{img(1, s["photo"])}<h2>{e(s["name"])}</h2></a><p>{e(s["lead"])}</p></li>' for s in SERVICES)
+page("services", "Renovation, Kitchen, Bathroom and Flooring Services | Sahig", "Design-build, home and commercial renovations, kitchens, bathrooms, floors, yards and metal work by one team in Metro Vancouver and the Fraser Valley.",
+     f'<div class="title band">{nav}<h1>Our services</h1><p class="lede">Residential and commercial, from the first drawing to the finished floor.</p></div><section class="band list"><ul class="cards">{cards}</ul></section>', [trail, BUSINESS])
+
+# about
+nav, trail = crumbs(1, [("About", "about")])
+page("about", "About Sahig Design and Construction in Abbotsford, BC", "Sahig started with floors and now designs, renovates and builds homes and commercial spaces from Abbotsford, across Metro Vancouver and the Fraser Valley.",
+     f"""<section class="hero"><div>{nav}<h1>We started with floors. Now we build the whole room.</h1><p>The word Sahig literally means floor. From our base in Abbotsford, we now draw, design, renovate and build homes and commercial spaces across Metro Vancouver and the Fraser Valley.</p><div class="cta"><a class="btn big go" href="{link(1, "#estimate")}">Get my free estimate</a><a class="line" href="{link(1, "#projects")}">See our work</a></div></div>{img(1, "open-plan-kitchen-living-room-renovation", lazy=False)}</section>
+<section class="band offer"><h2>What you can expect</h2><ul>
+<li><h3>Local roots</h3><p>You'll find us at 31053 Peardonville Rd in Abbotsford. We know the local styles and what our wet climate does to a building.</p></li>
+<li><h3>Exacting standards</h3><p>We don't settle for "good enough". Precision goes into every cut and every plank.</p></li>
+<li><h3>Transparent service</h3><p>No hidden fees and no complicated jargon. You get honest advice and clear communication from the first measurement to the final walkthrough.</p></li>
+<li><h3>Design first</h3><p>We always start with drawings and a 3D rendered design, so you see the space before we build it.</p></li></ul></section>
+<section class="band facts"><h2>Our mission</h2><p class="lede">To bridge the gap between high-end design and competitive pricing, so homeowners and businesses across the Lower Mainland can enjoy a space that is beautifully designed and professionally built.</p></section>
+<section class="band names"><h2>Our names</h2><p>You may know us as Sahig Floors and More. That is still our legal name, Sahig Floors and More Ltd. We now operate as {NAME}, because design, renovation and building have become a big part of what we do. Some of our reviews mention MCN, which is our company too.</p></section>
+<section class="band split asked"><div><h2>Where we work</h2><p class="lede">{", ".join(CITIES[:-1])} and {CITIES[-1]}.</p></div><div><h2>What we do</h2><ul class="others">{"".join(f'<li><a href="{link(1, "services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)}</ul></div></section>""",
+     [{"@type": "AboutPage", "@id": f"{SITE}/about#page", "url": f"{SITE}/about", "name": f"About {NAME}", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], "open-plan-kitchen-living-room-renovation")
+
+if not PREVIEW:
+    rows = [(f"{SITE}/", UPDATED)] + sorted(PAGES)
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in rows) + "</urlset>\n", encoding="utf-8", newline="\n")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8", newline="\n")
+print(len(PAGES), "pages")

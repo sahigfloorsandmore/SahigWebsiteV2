@@ -25,7 +25,13 @@ Then open the address it shows, for example http://localhost:8000.
 | `brand/` | Full logo set for print, social media and email |
 | `vendor/` | Three.js 0.185.0 (MIT licence, included) |
 
-There is no build step.
+The homepage has no build step. The blog, About and service pages, `sitemap.xml` and `robots.txt` are written by one script with no packages to install:
+
+    python build/pages.py
+
+- `build/articles/` holds one file per blog article. Add a file, run the script, and the article gets its page, a card on the blog and a line in the sitemap.
+- `build/services.py` holds the text of each service page. `pages.css` styles these pages.
+- `.htaccess` makes `/blog`, `/about` and `/services/...` work without a trailing slash on Apache or LiteSpeed hosting such as Hostinger.
 
 ## Before it goes live
 

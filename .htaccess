@@ -1,0 +1,13 @@
+# Apache and LiteSpeed (Hostinger): serve /blog, /about and /services/... without
+# a trailing slash, the same addresses the current sahig.ca uses.
+Options -Indexes
+DirectorySlash Off
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# /blog/ goes to /blog
+RewriteCond %{REQUEST_URI} ^(/.+)/$
+RewriteRule ^ %1 [R=301,L]
+# /blog shows blog/index.html
+RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI}/index.html -f
+RewriteRule ^(.+)$ $1/index.html [END]
+</IfModule>
