@@ -57,7 +57,9 @@ async function load() {
   $('#refresh').disabled = true;
   try {
     const d = await api('GET', 'leads');
-    leads = d.leads; managers = d.managers; sent = d.sent; drawTeam(); $('#recipients').value = d.recipients.join(', ');
+    leads = d.leads; managers = d.managers; sent = d.sent; drawTeam();
+    $('#setup').hidden = !d.setup; $('#team form').hidden = !!d.setup;
+    if (d.setup) { $('#setup pre').textContent = d.setup.sql; $('#setup a').href = d.setup.link; } $('#recipients').value = d.recipients.join(', ');
     $('#notice').textContent = d.notice; $('#notice').hidden = !d.notice;
     door(false); draw();
   } catch (e) {
@@ -93,6 +95,12 @@ $('#team form').addEventListener('submit', async e => {
   e.preventDefault(); const say = $('#team .say'), form = e.currentTarget;
   try { managers = (await api('POST', 'managers', { name: $('#m-name').value, email: $('#m-email').value })).managers; form.reset(); drawTeam(); say.textContent = 'Added.'; }
   catch (err) { say.textContent = err.message; }
+});
+$('#setup button').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText($('#setup pre').textContent); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('#setup pre')); b.textContent = 'Selected. Press Ctrl+C'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 4000);
 });
 $('#team ul').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; b.disabled = true;

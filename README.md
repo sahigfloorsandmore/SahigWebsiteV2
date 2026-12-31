@@ -25,7 +25,7 @@ Leads are stored in the same Supabase database as the previous sahig.ca, so earl
 
 On Hostinger, import this repository as a Node.js app: type Express, entry file `server.js`, no build script, Node 22. Do not choose the static website option, because the form and lead center need the server. `npm test` checks both.
 
-Send to manager emails a lead with your notes to a project manager and shows who has it. Project managers are added in the lead center. That list and the notes are kept as extra rows in the `settings` table, so the database needs no new tables.
+Send to manager emails a lead with your notes to a project manager and shows who has it. Project managers are added in the lead center. That list and the notes are kept in the `lead_center` table. Run `database/lead-center.sql` once in Supabase to create it; until then the lead center shows the steps.
 
 Completed leads leave the current list and stay under Completed. Remove erases a lead from the database.
 

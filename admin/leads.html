@@ -45,6 +45,12 @@
     </form>
     <section id="team">
       <h2>Project managers</h2>
+      <div id="setup" hidden>
+        <p>One setup step is left before you can save project managers. It adds one new table and changes nothing else.</p>
+        <ol><li>Press Copy below.</li><li><a target="_blank" rel="noopener">Open the SQL editor in Supabase</a> and paste.</li><li>Press Run there, then come back and press Refresh.</li></ol>
+        <pre tabindex="0"></pre>
+        <button type="button">Copy</button>
+      </div>
       <ul></ul>
       <form><label for="m-name">Name</label><label for="m-email">Email</label><input id="m-name" type="text" maxlength="80" autocomplete="off" required><input id="m-email" type="email" maxlength="200" autocomplete="off" required><button>Add</button></form>
       <p class="say" role="status"></p>

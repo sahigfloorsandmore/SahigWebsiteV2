@@ -7,7 +7,7 @@ import { createStore, createMailer } from '../lib/leads.js';
 const good = { space: 'Commercial', name: 'Test Person', phone: '604 555 0199', email: 'test@example.com', service: 'Flooring', contact: 'Phone call', details: 'Two rooms\nAbbotsford' };
 const listen = app => new Promise(r => { const s = http.createServer(app).listen(0, '127.0.0.1', () => r({ s, url: `http://127.0.0.1:${s.address().port}` })); });
 
-async function site(t, { settingsRule, env = { ADMIN_PASSWORD: 'right', RESEND_API_KEY: 'x' }, dbDown = false, mail } = {}) {
+async function site(t, { ownTable, env = { ADMIN_PASSWORD: 'right', RESEND_API_KEY: 'x' }, dbDown = false, mail } = {}) {
   const rows = [], mails = [], assigned = [], settings = new Map();
   // A small stand-in for the Supabase REST API.
   const db = await listen((req, res) => {
@@ -15,13 +15,11 @@ async function site(t, { settingsRule, env = { ADMIN_PASSWORD: 'right', RESEND_A
       const u = new URL(req.url, 'http://x'), body = b && JSON.parse(b), out = (c, v) => { res.writeHead(c); res.end(v === undefined ? '' : JSON.stringify(v)); };
       if (dbDown) return out(500, { message: 'down' });
       assert.equal(req.headers.apikey, 'k');
-      if (u.pathname === '/rest/v1/settings') {
-        const want = u.searchParams.get('key') || '', hit = [...settings.values()].filter(r => want.startsWith('like.') ? r.key.startsWith(want.slice(5, -1)) : want === `eq.${r.key}`);
-        if (req.method === 'POST') {
-          if (u.search || settings.has(body.key)) return out(400, { code: '42P10', message: 'no unique constraint' });
-          const no = settingsRule?.(body); if (no) return out(400, no);
-          settings.set(body.key, body); return out(201);
-        }
+      if (u.pathname !== '/rest/v1/leads') {
+        const mine = u.pathname === '/rest/v1/lead_center';
+        if (mine && ownTable) return out(404, ownTable);
+        const want = u.searchParams.get('key') || '', hit = [...settings.values()].filter(r => mine === (r.key !== 'config') && (want.startsWith('like.') ? r.key.startsWith(want.slice(5, -1)) : want === `eq.${r.key}`));
+        if (req.method === 'POST') { if (!mine && (body.key !== 'config' || settings.has('config'))) return out(400, { code: '23514', message: 'single_row' }); settings.set(body.key, body); return out(201); }
         if (req.method === 'PATCH') { hit.forEach(r => Object.assign(r, body)); return out(200, hit); }
         if (req.method === 'DELETE') { hit.forEach(r => settings.delete(r.key)); return out(204); }
         return out(200, hit);
@@ -81,22 +79,16 @@ test('a lead is sent to a project manager with notes', async t => {
   assert.deepEqual((await (await call('DELETE', '/api/admin/managers/dana%40example.com', null, cookie)).json()).managers, []);
   await call('DELETE', '/api/admin/leads/1', null, cookie); assert.equal(rows.length, 0); assert.ok(!settings.has('lead:1'));
 });
-test('saving works when no column may be empty, and a refused save does not stop the email', async t => {
-  const dana = { name: 'Dana', email: 'dana@example.com', notes: 'Hi' };
-  const strict = await site(t, { settingsRule: b => ['webhook_secret', 'instagram_webhook', 'linkedin_webhook'].some(c => b[c] == null) && { code: '23502', message: 'null value' } });
-  await strict.call('POST', '/api/leads', good); let cookie = await strict.signIn();
-  let d = await (await strict.call('POST', '/api/admin/leads/1/send', dana, cookie)).json();
-  assert.equal(d.warning, ''); assert.deepEqual(d.managers, [{ name: 'Dana', email: 'dana@example.com' }]);
-  const old = await site(t, { settingsRule: b => 'webhook_secret' in b && { code: 'PGRST204', message: 'no column' } });
-  await old.call('POST', '/api/leads', good); cookie = await old.signIn();
-  assert.equal((await (await old.call('POST', '/api/admin/leads/1/send', dana, cookie)).json()).warning, '');
-  const shut = await site(t, { settingsRule: () => ({ code: '42501', message: 'row-level security', details: 'private' }) });
-  await shut.call('POST', '/api/leads', good); cookie = await shut.signIn();
-  const r = await shut.call('POST', '/api/admin/leads/1/send', dana, cookie); d = await r.json();
-  assert.equal(r.status, 200); assert.equal(shut.assigned.length, 1); assert.match(d.warning, /service role key/);
-  const other = await site(t, { settingsRule: () => ({ code: '23514', message: 'check constraint', details: 'private' }) });
-  cookie = await other.signIn(); const m = await (await other.call('POST', '/api/admin/managers', dana, cookie)).json();
-  assert.match(m.message, /23514: check constraint/); assert.ok(!m.message.includes('private'));
+test('without the new table the leads still show, the email still goes, and the setup step is shown', async t => {
+  const dana = { name: 'Dana', email: 'dana@example.com' };
+  const { call, signIn, assigned } = await site(t, { ownTable: { code: 'PGRST205', message: 'no table' } });
+  await call('POST', '/api/leads', good); const cookie = await signIn();
+  const d = await (await call('GET', '/api/admin/leads', null, cookie)).json();
+  assert.equal(d.leads.length, 1); assert.match(d.setup.sql, /create table if not exists public\.lead_center/); assert.equal(d.notice, '');
+  assert.match((await (await call('POST', '/api/admin/managers', dana, cookie)).json()).message, /setup step/);
+  const r = await call('POST', '/api/admin/leads/1/send', dana, cookie);
+  assert.equal(r.status, 200); assert.equal(assigned.length, 1); assert.match((await r.json()).warning, /setup step/);
+  assert.equal((await call('PUT', '/api/admin/recipients', { recipients: 'a@example.com' }, cookie)).status, 200);
 });
 test('an email that is refused is not shown as sent', async t => {
   const { call, signIn } = await site(t, { mail: Object.assign(async () => [], { assign: async () => { throw Object.assign(new Error('403'), { refused: true }); } }) });
