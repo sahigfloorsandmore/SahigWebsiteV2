@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://sahig.ca"
 PREVIEW = Path(sys.argv[sys.argv.index("--preview") + 1]) if "--preview" in sys.argv else None
 OUT = PREVIEW or ROOT
-UPDATED = "2026-12-30"  # change when the About or service text changes
+UPDATED = "2026-12-31"  # change when the About or service text changes
 NAME = "Sahig Design and Construction"
 CITIES = ["Vancouver", "Burnaby", "Surrey", "White Rock", "Richmond", "Delta", "North Vancouver", "West Vancouver", "Coquitlam", "Port Coquitlam", "Port Moody", "New Westminster", "Langley", "Abbotsford", "Maple Ridge", "Pitt Meadows", "Mission", "Chilliwack"]
 e = html.escape
@@ -164,7 +164,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
     <ul><li><a class="call" href="tel:+17789567287">(778) 956-7287</a><a href="mailto:mark@sahig.ca">mark@sahig.ca</a></li><li><a class="call" href="tel:+17788376496">(778) 837-6496</a><a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a></li><li><a href="mailto:admin@sahig.ca">admin@sahig.ca</a></li></ul>
     <p>31053 Peardonville Rd<br>Abbotsford, BC V2T 6K4</p><p>Monday to Friday, 8:00 am to 5:00 pm</p>
     <a class="line" href="https://www.google.com/maps/dir/?api=1&amp;destination=31053+Peardonville+Rd,+Abbotsford,+BC">Get directions</a></div>
-  <div class="end"><p>© 2026 Sahig Floors and More Ltd., operating as {NAME}.</p><p>Homes and businesses from Vancouver to Chilliwack</p></div>
+  <div class="end"><p>© 2026 Sahig Floors and More Ltd., operating as {NAME}. <a href="{u("privacy")}">Privacy</a></p><p>Homes and businesses from Vancouver to Chilliwack</p></div>
 </footer>
 </div>
 </body>
@@ -266,6 +266,20 @@ page("about", "About Sahig Design and Construction in Abbotsford, BC", "Sahig st
 <section class="band names"><h2>Our names</h2><p>You may know us as Sahig Floors and More. That is still our legal name, Sahig Floors and More Ltd. We now operate as {NAME}, because design, renovation and building have become a big part of what we do. Some of our reviews mention MCN, which is our company too.</p></section>
 <section class="band split asked"><div><h2>Where we work</h2><p class="lede">{", ".join(CITIES[:-1])} and {CITIES[-1]}.</p></div><div><h2>What we do</h2><ul class="others">{"".join(f'<li><a href="{link(1, "services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)}</ul></div></section>""",
      [{"@type": "AboutPage", "@id": f"{SITE}/about#page", "url": f"{SITE}/about", "name": f"About {NAME}", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], "open-plan-kitchen-living-room-renovation")
+
+# privacy: say only what the site and lead center really do (lib/app.js, lib/leads.js)
+nav, trail = crumbs(1, [("Privacy", "privacy")])
+page("privacy", "Privacy | Sahig Design and Construction", "What happens to the name, phone number, email and project details you send through sahig.ca, who sees them, and how to ask us about them.",
+     f"""<div class="title band">{nav}<h1>Your privacy</h1><p class="lede">You send us your details so we can answer you. This page says what we collect and who sees it.</p><p class="when">Last updated December 31, 2026</p></div>
+<section class="band plain"><div class="text">
+<h2>What you send us</h2><p>The estimate form asks for your name, phone number, email address, the kind of space, the work you need, how you like to be reached, and anything you write about the project.</p>
+<h2>What we use it for</h2><p>We use it to contact you, arrange a visit, prepare your estimate and plan the work. We don't sell it.</p>
+<h2>Who sees it</h2><p>Our office sees every request. We may pass yours to the project manager who will look after your job.</p><p>Three companies handle the information for us:</p>
+<ul><li><strong>Supabase</strong> stores the requests.</li><li><strong>Resend</strong> delivers the emails about them.</li><li><strong>Hostinger</strong> runs the website.</li></ul><p>They may keep information on computers outside Canada.</p>
+<h2>When you only visit</h2><p>We have no advertising or visitor tracking on this website, and we don't set cookies for visitors. The website uses your internet address for a short time to block spam.</p><p>The lettering and the map come from Google. Your browser asks Google for them, so Google receives your internet address. <a href="https://policies.google.com/privacy">Google's privacy policy</a> explains what it does with it.</p>
+<h2>Your choices</h2><p>You can ask to see the information we hold about you, ask us to correct it, or ask us to remove it. Email <a href="mailto:admin@sahig.ca">admin@sahig.ca</a> or call <a href="tel:+17789567287">(778) 956-7287</a>.</p><p>If you'd rather not use the form, you can call us instead.</p><p>If you are not happy with our answer, you can contact the <a href="https://www.oipc.bc.ca/">Office of the Information and Privacy Commissioner for British Columbia</a>.</p>
+<h2>Who we are</h2><p>Sahig Floors and More Ltd., operating as {NAME}<br>31053 Peardonville Rd, Abbotsford, BC V2T 6K4</p>
+</div></section>""", [trail, BUSINESS])
 
 if not PREVIEW:
     rows = [(f"{SITE}/", UPDATED)] + sorted(PAGES)
