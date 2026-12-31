@@ -1,4 +1,5 @@
 title: Installing Tile Over Hydronic Radiant Heating: Schluter DITRA vs Direct Mortar Bed
+seo: Tile Over Radiant Heat: DITRA vs Mortar Bed | Sahig
 description: Compare Schluter DITRA uncoupling membranes against traditional mortar beds for tile installations over hydronic radiant floor heating systems.
 date: 2026-08-23
 topic: Renovation

@@ -157,7 +157,8 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
   <div class="cta"><a class="btn big go" href="{u("#estimate")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></section>
 <footer>
   <div class="who"><img src="{up}logo/sahig-logo-design-and-construction-dark.svg" alt="{NAME}" width="320" height="119" loading="lazy">
-    <p>We draw it, show it to you in 3D, then build it.</p></div>
+    <p>We draw it, show it to you in 3D, then build it.</p>
+    <ul class="social" aria-label="Our profiles"><li><a href="https://www.google.com/maps?cid=2953526309058410965">Google</a></li><li><a href="https://www.facebook.com/profile.php?id=61588266270369">Facebook</a></li><li><a href="https://www.instagram.com/sahigconstruction/">Instagram</a></li><li><a href="https://www.yelp.ca/biz/sahig-floors-and-more-abbotsford">Yelp</a></li></ul></div>
   <nav class="does" aria-labelledby="f-does"><h2 id="f-does">Services</h2><ul>{services}</ul></nav>
   <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="{u("#projects")}">Portfolio</a></li><li><a href="{u("#reviews")}">Reviews</a></li><li><a href="{u("blog")}">Guides</a></li><li><a href="{u("about")}">About</a></li><li><a href="{u("#estimate")}">Free estimate</a></li></ul></nav>
   <div class="reach"><h2>Contact</h2>
@@ -178,6 +179,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 
 PAGES, kind_date = [], {}
 BUSINESS = {"@type": "HomeAndConstructionBusiness", "@id": f"{SITE}/#business", "name": NAME, "alternateName": "Sahig Floors and More", "legalName": "Sahig Floors and More Ltd.", "url": f"{SITE}/", "telephone": "+1-778-956-7287",
+            "sameAs": ["https://www.google.com/maps?cid=2953526309058410965", "https://www.facebook.com/profile.php?id=61588266270369", "https://www.instagram.com/sahigconstruction/", "https://www.yelp.ca/biz/sahig-floors-and-more-abbotsford"],
             "address": {"@type": "PostalAddress", "streetAddress": "31053 Peardonville Rd", "addressLocality": "Abbotsford", "addressRegion": "BC", "postalCode": "V2T 6K4", "addressCountry": "CA"}}
 
 # articles
@@ -216,7 +218,7 @@ for a in ARTICLES:
 <aside><h2>We do this work</h2><p>{e(s["lead"])}</p><p><a href="{link(2, "services/" + s["slug"])}">{e(s["name"])}</a></p></aside>
 </div></div></article>
 <section class="band more-guides"><h2>More guides</h2><ul class="cards">{"".join(card(2, x, "h3") for x in more)}</ul></section>"""
-    page(path, f'{a["title"]} | Sahig' if len(a["title"]) < 60 else a["title"], a["description"], body, [
+    page(path, a["seo"], a["description"], body, [
         {"@type": "BlogPosting", "@id": f"{SITE}/{path}#article", "headline": a["title"], "description": a["description"], "datePublished": a["date"], "articleSection": a["topic"], "inLanguage": "en-CA",
          "image": f'{SITE}/portfolio/{a["image"]}.webp', "mainEntityOfPage": f"{SITE}/{path}", "author": {"@id": f"{SITE}/#business"}, "publisher": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], a["image"], "article")
 

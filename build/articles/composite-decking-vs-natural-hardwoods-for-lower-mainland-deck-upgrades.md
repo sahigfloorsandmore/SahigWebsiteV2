@@ -1,4 +1,5 @@
 title: Composite Decking vs Natural Hardwoods for Lower Mainland Deck Upgrades
+seo: Composite vs Hardwood Decking in Metro Vancouver | Sahig
 description: Compare composite decking and natural hardwoods for wet Pacific Northwest weather. Discover joist specs, costs, and durability for BC homes.
 date: 2026-08-24
 topic: Landscaping

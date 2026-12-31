@@ -1,4 +1,5 @@
 title: Installing Large Format Tile: Master Guide to Mortar Coverage and Leveling Clips
+seo: Large Format Tile: Mortar Coverage and Leveling | Sahig
 description: Prevent tile lipping and hollow floors. Our trade guide covers 95% mortar coverage, troweling techniques, and leveling clip systems for BC homes.
 date: 2026-08-26
 topic: Flooring

@@ -1,4 +1,5 @@
 title: HVAC Duct Relocation and Bulkhead Minimization in Open Concept Remodels
+seo: Moving HVAC Ducts for Open Concept Remodels in BC | Sahig
 description: Removing load-bearing walls in Metro Vancouver homes often exposes massive HVAC bulkheads. Learn how we reroute ducting without choking airflow.
 date: 2026-08-23
 topic: Mechanical

@@ -125,7 +125,7 @@ SERVICES = [
     ),
     dict(
         slug="commercial-renovations", name="Commercial renovations",
-        title="Commercial Renovations in Metro Vancouver and Fraser Valley | Sahig",
+        title="Commercial Renovations in Metro Vancouver | Sahig",
         description="Offices, gyms, amenity lounges and retail kiosks designed in 3D and built by one team across Metro Vancouver and the Fraser Valley. Free estimate.",
         h1="Commercial renovations for offices, gyms, lounges and shops",
         lead="We design the space in 3D, help with permits and do the work, so you can plan your opening around one schedule.",

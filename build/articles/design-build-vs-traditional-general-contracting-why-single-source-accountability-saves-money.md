@@ -1,4 +1,5 @@
 title: Design-Build vs Traditional General Contracting: Why Single-Source Accountability Saves Money
+seo: Design-Build vs General Contractor in Vancouver | Sahig
 description: Discover why unified design-build beats traditional design-bid-build for Metro Vancouver and Fraser Valley home renovations.
 date: 2026-08-23
 topic: Renovation

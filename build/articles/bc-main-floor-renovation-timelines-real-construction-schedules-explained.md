@@ -1,4 +1,5 @@
 title: BC Main Floor Renovation Timelines: Real Construction Schedules Explained
+seo: Main Floor Renovation Timeline in BC, Week by Week | Sahig
 description: Planning a main floor renovation in Metro Vancouver or the Fraser Valley? Here is a realistic trade breakdown of schedules, permits, and actual jobsite timelines.
 date: 2026-08-26
 topic: Renovation
