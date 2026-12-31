@@ -43,8 +43,30 @@
       <div><input id="recipients" type="text" autocomplete="off" spellcheck="false"><button>Save</button></div>
       <p class="say" role="status">Separate addresses with commas.</p>
     </form>
+    <section id="team">
+      <h2>Project managers</h2>
+      <ul></ul>
+      <form><label for="m-name">Name</label><label for="m-email">Email</label><input id="m-name" type="text" maxlength="80" autocomplete="off" required><input id="m-email" type="email" maxlength="200" autocomplete="off" required><button>Add</button></form>
+      <p class="say" role="status"></p>
+    </section>
   </main>
 </div>
+<dialog id="send" aria-labelledby="send-title">
+  <form id="send-form">
+    <h2 id="send-title"></h2>
+    <label for="who">Project manager</label>
+    <select id="who"></select>
+    <div id="someone" hidden>
+      <label for="new-name">Name</label><input id="new-name" type="text" maxlength="80" autocomplete="off">
+      <label for="new-email">Email</label><input id="new-email" type="email" maxlength="200" autocomplete="off">
+    </div>
+    <label for="notes">Notes</label>
+    <textarea id="notes" rows="5" maxlength="4000" placeholder="What should they know or do?"></textarea>
+    <p class="hint">The lead's contact details and project are included.</p>
+    <p class="say" role="alert"></p>
+    <div class="row"><button class="gold">Send email</button><button type="button" id="own">Use my email app</button><button type="button" id="cancel">Cancel</button></div>
+  </form>
+</dialog>
 <dialog id="ask" aria-labelledby="ask-title">
   <h2 id="ask-title"></h2>
   <p>This erases the lead for good. To keep it but take it off the current list, set its status to Completed instead.</p>

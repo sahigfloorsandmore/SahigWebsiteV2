@@ -2,6 +2,7 @@ const $ = s => document.querySelector(s);
 const STATUSES = ['New', 'Contacted', 'Ongoing', 'Completed'];
 // The current list is every lead that is not completed. Completed leads stay under their own tab.
 const CURRENT = 'Current', inTab = (l, tab) => tab === CURRENT ? l.status !== 'Completed' : l.status === tab;
+let managers = [], sent = {};
 let leads = [], show = CURRENT;
 
 async function api(method, path, body) {
@@ -15,7 +16,7 @@ async function api(method, path, body) {
 }
 function door(closed) {
   $('#signin').hidden = !closed; $('#center').hidden = closed;
-  if (closed) { $('#ask').close(); leads = []; $('#list').replaceChildren(); $('#password').focus(); }
+  if (closed) { $('#ask').close(); $('#send').close(); leads = []; managers = []; sent = {}; $('#list').replaceChildren(); $('#password').focus(); }
 }
 function make(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
 
@@ -24,7 +25,7 @@ const when = v => new Date(v).toLocaleString('en-CA', { month: 'short', day: 'nu
 function split(l) { const m = /^\[(Residential|Commercial)\]\s*/.exec(l.message || ''); return { space: m?.[1] || '', text: (l.message || '').slice(m?.[0].length || 0) }; }
 function visible(tab = show) {
   const q = $('#search').value.trim().toLowerCase(), digits = q.replace(/\D/g, '');
-  return leads.filter(l => inTab(l, tab) && (!q || [l.name, l.email, l.phone, l.service, l.message].join(' ').toLowerCase().includes(q) || (digits.length > 3 && (l.phone || '').replace(/\D/g, '').includes(digits))));
+  return leads.filter(l => inTab(l, tab) && (!q || [l.name, l.email, l.phone, l.service, l.message, ...(sent[l.id] || []).flatMap(s => [s.name, s.notes])].join(' ').toLowerCase().includes(q) || (digits.length > 3 && (l.phone || '').replace(/\D/g, '').includes(digits))));
 }
 function draw() {
   $('#tabs').replaceChildren(...[CURRENT, ...STATUSES].map(s => {
@@ -40,20 +41,23 @@ function draw() {
     const { space, text } = split(l), pick = make('select');
     for (const s of new Set([...STATUSES, l.status])) pick.append(make('option', { value: s, textContent: s, selected: s === l.status }));
     pick.dataset.id = l.id;
+    const hand = make('button', { type: 'button', className: 'send', textContent: sent[l.id]?.length ? 'Send again' : 'Send to manager' });
+    hand.dataset.id = l.id; hand.setAttribute('aria-label', `Send ${l.name} to a project manager`);
     const gone = make('button', { type: 'button', className: 'remove', textContent: 'Remove' });
     gone.dataset.id = l.id; gone.setAttribute('aria-label', `Remove ${l.name}`);
     return make('li', { className: l.status === 'New' ? 'new' : '' },
       make('div', {}, make('h2', { textContent: l.name }), make('time', { dateTime: l.created_at, textContent: when(l.created_at) }),
         make('a', { href: `tel:${(l.phone || '').replace(/[^\d+]/g, '')}`, textContent: l.phone }), make('a', { href: `mailto:${encodeURIComponent(l.email || '').replace('%40', '@')}`, textContent: l.email })),
-      make('div', {}, make('p', { className: 'need', textContent: [l.service, space].filter(Boolean).join(', ') }), make('p', { className: 'via', textContent: `Prefers ${/mail/i.test(l.contact_method) ? 'email' : 'a phone call'}` }), make('p', { className: 'text', textContent: text || 'No details given.' })),
-      make('div', {}, make('label', { textContent: 'Status' }, pick), gone));
+      make('div', {}, make('p', { className: 'need', textContent: [l.service, space].filter(Boolean).join(', ') }), make('p', { className: 'via', textContent: `Prefers ${/mail/i.test(l.contact_method) ? 'email' : 'a phone call'}` }), make('p', { className: 'text', textContent: text || 'No details given.' }), ...(sent[l.id] || []).map(s => make('div', { className: 'sent' },
+        make('b', { textContent: s.by === 'app' ? `Assigned to ${s.name}` : `Sent to ${s.name}` }), make('br'), make('small', { textContent: `${when(s.at)}${s.by === 'app' ? ', from your email app' : ''}` }), ...(s.notes ? [make('p', { textContent: s.notes })] : [])))),
+      make('div', {}, make('label', { textContent: 'Status' }, pick), hand, gone));
   }));
 }
 async function load() {
   $('#refresh').disabled = true;
   try {
     const d = await api('GET', 'leads');
-    leads = d.leads; $('#recipients').value = d.recipients.join(', ');
+    leads = d.leads; managers = d.managers; sent = d.sent; drawTeam(); $('#recipients').value = d.recipients.join(', ');
     $('#notice').textContent = d.notice; $('#notice').hidden = !d.notice;
     door(false); draw();
   } catch (e) {
@@ -78,6 +82,66 @@ $('#list').addEventListener('change', async e => {
   try { await api('PATCH', `leads/${encodeURIComponent(lead.id)}`, { status: pick.value }); lead.status = pick.value; draw(); $('#say').textContent = `${lead.name} moved to ${lead.status}.`; $('#say').focus(); }
   catch (err) { pick.value = before; pick.disabled = false; $('#say').textContent = err.message; }
 });
+// Project managers, and sending a lead to one of them.
+function drawTeam() {
+  $('#team ul').replaceChildren(...managers.map(m => {
+    const b = make('button', { type: 'button', textContent: 'Remove' }); b.dataset.email = m.email; b.setAttribute('aria-label', `Remove ${m.name} from project managers`);
+    return make('li', {}, make('span', {}, m.name, make('small', { textContent: m.email })), b);
+  }));
+}
+$('#team form').addEventListener('submit', async e => {
+  e.preventDefault(); const say = $('#team .say'), form = e.currentTarget;
+  try { managers = (await api('POST', 'managers', { name: $('#m-name').value, email: $('#m-email').value })).managers; form.reset(); drawTeam(); say.textContent = 'Added.'; }
+  catch (err) { say.textContent = err.message; }
+});
+$('#team ul').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; b.disabled = true;
+  try { managers = (await api('DELETE', `managers/${encodeURIComponent(b.dataset.email)}`)).managers; drawTeam(); $('#team .say').textContent = 'Removed from this list. Leads already sent stay as they are.'; }
+  catch (err) { b.disabled = false; $('#team .say').textContent = err.message; }
+});
+const send = $('#send'), sendSay = send.querySelector('.say'); let sending = null;
+const pickSomeone = () => { const add = $('#who').value === ''; $('#someone').hidden = !add; $('#new-name').required = $('#new-email').required = add; };
+function fillWho(email) {
+  $('#who').replaceChildren(...managers.map(m => make('option', { value: m.email, textContent: m.name })), make('option', { value: '', textContent: 'Add someone new' }));
+  $('#who').value = managers.some(m => m.email === email) ? email : managers[0]?.email || ''; pickSomeone();
+}
+$('#who').addEventListener('change', pickSomeone);
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('.send'); if (!b) return;
+  sending = leads.find(l => String(l.id) === b.dataset.id);
+  $('#send-form').reset(); fillWho(sent[sending.id]?.[0]?.email); sendSay.textContent = '';
+  $('#send-title').textContent = `Send ${sending.name} to a project manager`; send.showModal();
+});
+$('#cancel').addEventListener('click', () => send.close());
+// Email apps cut off very long links, so long text is shortened to fit.
+function appLink(l, m, notes) {
+  const { space, text } = split(l), fit = (v, max) => { let s = v; while (encodeURIComponent(s).length > max) s = [...s].slice(0, -20).join(''); return s === v ? v : `${s.trim()}...`; };
+  const body = [`Hi ${m.name}, please look after this lead.`, notes && `Notes:\n${fit(notes, 1000)}`, [`Name: ${l.name}`, `Phone: ${l.phone}`, `Email: ${l.email}`, `Needs: ${[l.service, space].filter(Boolean).join(', ')}`, `Prefers: ${/mail/i.test(l.contact_method) ? 'email' : 'a phone call'}`].join('\n'), `Project:\n${fit(text || 'No details given.', 500)}`].filter(Boolean).join('\n\n');
+  return `mailto:${encodeURIComponent(m.email).replace('%40', '@')}?subject=${encodeURIComponent(`Lead for you: ${l.name}, ${l.service}`)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
+}
+async function handOver(by) {
+  if (!$('#send-form').reportValidity()) return;
+  const lead = sending, notes = $('#notes').value.trim(), buttons = send.querySelectorAll('button');
+  buttons.forEach(b => b.disabled = true); sendSay.textContent = by === 'email' ? 'Sending...' : '';
+  try {
+    let email = $('#who').value;
+    if (!email) {
+      email = $('#new-email').value.trim().toLowerCase();
+      managers = (await api('POST', 'managers', { name: $('#new-name').value, email })).managers; drawTeam(); fillWho(email);
+    }
+    const m = managers.find(x => x.email === email);
+    sent[lead.id] = (await api('POST', `leads/${encodeURIComponent(lead.id)}/send`, { email, notes, by })).sent;
+    send.close(); draw(); $('#say').textContent = by === 'email' ? `Sent to ${m.name}.` : `Assigned to ${m.name}. Your email app should open. Press send there.`; $('#say').focus();
+    if (by === 'app') {
+      const link = appLink(lead, m, notes);
+      if (/\.\.\.(%0D|$)/.test(link)) $('#say').textContent += ' Long text was shortened to fit, so check it first.';
+      location.href = link;
+    }
+  } catch (err) { sendSay.textContent = err.message; }
+  buttons.forEach(b => b.disabled = false);
+}
+$('#send-form').addEventListener('submit', e => { e.preventDefault(); handOver('email'); });
+$('#own').addEventListener('click', () => handOver('app'));
 const ask = $('#ask'); let asked = null;
 $('#list').addEventListener('click', e => {
   const b = e.target.closest('.remove'); if (!b) return;
@@ -99,7 +163,7 @@ $('#routing').addEventListener('submit', async e => {
 $('#export').addEventListener('click', () => {
   // A leading = or @ would run as a formula in a spreadsheet, so those cells are marked as text.
   const cell = v => { v = String(v ?? ''); if (/^[=@\t\r]/.test(v) || (/^[+-]/.test(v) && !/^\+?[\d\s().-]+$/.test(v))) v = `'${v}`; return `"${v.replace(/"/g, '""')}"`; };
-  const rows = [['Date', 'Name', 'Phone', 'Email', 'Needs', 'Space', 'Contact by', 'Project', 'Status'], ...visible().map(l => { const { space, text } = split(l); return [when(l.created_at), l.name, l.phone, l.email, l.service, space, l.contact_method, text, l.status]; })];
+  const rows = [['Date', 'Name', 'Phone', 'Email', 'Needs', 'Space', 'Contact by', 'Project', 'Status', 'Project manager', 'Notes'], ...visible().map(l => { const { space, text } = split(l); return [when(l.created_at), l.name, l.phone, l.email, l.service, space, l.contact_method, text, l.status, sent[l.id]?.[0]?.name, sent[l.id]?.[0]?.notes]; })];
   const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
   make('a', { href: url, download: `sahig-leads-${new Date().toLocaleDateString('en-CA')}.csv` }).click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 });
