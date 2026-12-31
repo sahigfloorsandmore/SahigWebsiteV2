@@ -363,6 +363,8 @@ small.onchange=shut})(document)
         <select id="q-service" name="service"><option>Design and build</option><option>Full home renovation</option><option>Kitchen remodel</option><option>Bathroom remodel</option><option>Flooring</option><option>Floor levelling, polishing or epoxy</option><option>Metal fabrication</option><option>Mechanical services</option><option>Something else</option></select></div>
       <div><label for="q-contact">Best way to reach you</label><select id="q-contact" name="contact"><option>Phone call</option><option>Email</option></select></div></div>
       <label for="q-details">About the project</label><textarea id="q-details" maxlength="4000" name="details" rows="4" placeholder="Which rooms, what you want to change, your city"></textarea>
+      <div id="q-photos"><label for="q-files">Photos of the space (optional)</label>
+        <input id="q-files" type="file" accept="image/*" multiple aria-describedby="q-hint"><p id="q-hint">Up to 6. Only our team can see them.</p><ul hidden></ul></div>
       <div hidden><label for="q-website">Leave this empty</label><input id="q-website" name="website" tabindex="-1" autocomplete="off"></div>
       <button class="btn big go">Get my free estimate</button>
       <p id="sent" role="status"></p>

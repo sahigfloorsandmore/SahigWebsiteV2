@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s);
 const STATUSES = ['New', 'Contacted', 'Ongoing', 'Completed'];
 // The current list is every lead that is not completed. Completed leads stay under their own tab.
 const CURRENT = 'Current', inTab = (l, tab) => tab === CURRENT ? l.status !== 'Completed' : l.status === tab;
-let managers = [], sent = {};
+let managers = [], sent = {}, photos = {};
 let leads = [], show = CURRENT;
 
 async function api(method, path, body) {
@@ -16,13 +16,19 @@ async function api(method, path, body) {
 }
 function door(closed) {
   $('#signin').hidden = !closed; $('#center').hidden = closed;
-  if (closed) { $('#ask').close(); $('#send').close(); leads = []; managers = []; sent = {}; $('#list').replaceChildren(); $('#password').focus(); }
+  if (closed) { $('#ask').close(); $('#send').close(); leads = []; managers = []; sent = {}; photos = {}; $('#photo').close(); $('#photo img').removeAttribute('src'); $('#list').replaceChildren(); $('#password').focus(); }
 }
 function make(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
 
 const when = v => new Date(v).toLocaleString('en-CA', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 // The form puts the kind of space at the start of the message.
 function split(l) { const m = /^\[(Residential|Commercial)\]\s*/.exec(l.message || ''); return { space: m?.[1] || '', text: (l.message || '').slice(m?.[0].length || 0) }; }
+const photoLink = n => `/api/admin/photos/${encodeURIComponent(n)}`;
+function gallery(l) {
+  return make('div', { className: 'photos' }, ...photos[l.id].map((n, i) => {
+    const b = make('button', { type: 'button' }, make('img', { src: photoLink(n), alt: `Photo ${i + 1} from ${l.name}`, loading: 'lazy' })); b.dataset.photo = n; return b;
+  }));
+}
 function visible(tab = show) {
   const q = $('#search').value.trim().toLowerCase(), digits = q.replace(/\D/g, '');
   return leads.filter(l => inTab(l, tab) && (!q || [l.name, l.email, l.phone, l.service, l.message, ...(sent[l.id] || []).flatMap(s => [s.name, s.notes])].join(' ').toLowerCase().includes(q) || (digits.length > 3 && (l.phone || '').replace(/\D/g, '').includes(digits))));
@@ -48,7 +54,7 @@ function draw() {
     return make('li', { className: l.status === 'New' ? 'new' : '' },
       make('div', {}, make('h2', { textContent: l.name }), make('time', { dateTime: l.created_at, textContent: when(l.created_at) }),
         make('a', { href: `tel:${(l.phone || '').replace(/[^\d+]/g, '')}`, textContent: l.phone }), make('a', { href: `mailto:${encodeURIComponent(l.email || '').replace('%40', '@')}`, textContent: l.email })),
-      make('div', {}, make('p', { className: 'need', textContent: [l.service, space].filter(Boolean).join(', ') }), make('p', { className: 'via', textContent: `Prefers ${/mail/i.test(l.contact_method) ? 'email' : 'a phone call'}` }), make('p', { className: 'text', textContent: text || 'No details given.' }), ...(sent[l.id] || []).map(s => make('div', { className: 'sent' },
+      make('div', {}, make('p', { className: 'need', textContent: [l.service, space].filter(Boolean).join(', ') }), make('p', { className: 'via', textContent: `Prefers ${/mail/i.test(l.contact_method) ? 'email' : 'a phone call'}` }), make('p', { className: 'text', textContent: text || 'No details given.' }), ...(photos[l.id] ? [gallery(l)] : []), ...(sent[l.id] || []).map(s => make('div', { className: 'sent' },
         make('b', { textContent: s.by === 'app' ? `Assigned to ${s.name}` : `Sent to ${s.name}` }), make('br'), make('small', { textContent: `${when(s.at)}${s.by === 'app' ? ', from your email app' : ''}` }), ...(s.notes ? [make('p', { textContent: s.notes })] : [])))),
       make('div', {}, make('label', { textContent: 'Status' }, pick), hand, gone));
   }));
@@ -57,7 +63,7 @@ async function load() {
   $('#refresh').disabled = true;
   try {
     const d = await api('GET', 'leads');
-    leads = d.leads; managers = d.managers; sent = d.sent; drawTeam();
+    leads = d.leads; managers = d.managers; sent = d.sent; photos = d.photos; drawTeam();
     $('#setup').hidden = !d.setup; $('#team form').hidden = !!d.setup;
     if (d.setup) { $('#setup pre').textContent = d.setup.sql; $('#setup a').href = d.setup.link; } $('#recipients').value = d.recipients.join(', ');
     $('#notice').textContent = d.notice; $('#notice').hidden = !d.notice;
@@ -118,6 +124,8 @@ $('#list').addEventListener('click', e => {
   const b = e.target.closest('.send'); if (!b) return;
   sending = leads.find(l => String(l.id) === b.dataset.id);
   $('#send-form').reset(); fillWho(sent[sending.id]?.[0]?.email); sendSay.textContent = '';
+  const count = photos[sending.id]?.length;
+  $('#send .hint').textContent = `The lead's contact details and project are included.${count ? ` Send email also attaches the ${count === 1 ? 'photo' : `${count} photos`}. Your own email app cannot.` : ''}`;
   $('#send-title').textContent = `Send ${sending.name} to a project manager`; send.showModal();
 });
 $('#cancel').addEventListener('click', () => send.close());
@@ -146,6 +154,11 @@ async function handOver(by) {
 }
 $('#send-form').addEventListener('submit', e => { e.preventDefault(); handOver('email'); });
 $('#own').addEventListener('click', () => handOver('app'));
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('[data-photo]'); if (!b) return;
+  const big = $('#photo img'); big.src = photoLink(b.dataset.photo); big.alt = b.firstChild.alt; $('#photo a').href = big.src; $('#photo').showModal();
+});
+$('#photo').addEventListener('click', e => { if (!e.target.closest('a')) $('#photo').close(); });
 const ask = $('#ask'); let asked = null;
 $('#list').addEventListener('click', e => {
   const b = e.target.closest('.remove'); if (!b) return;
