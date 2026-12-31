@@ -44,7 +44,7 @@ body.page{background:var(--night);color:var(--ink)}
 .lead{background:linear-gradient(var(--night) 50%,#fff 50%);padding:0 max(var(--gut),calc((100vw - 1320px)/2))}
 .lead img{aspect-ratio:auto;max-height:560px;width:100%;object-fit:cover}.lead figcaption{font-weight:400;font-size:15px;color:#57554c}
 .read{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,740px);gap:clamp(36px,6vw,110px);align-items:start}
-.toc{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;font-size:15px}.toc summary{font-weight:600;font-size:17px;cursor:pointer;min-height:32px}
+.toc{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;font-size:15px}.toc summary{padding:8px 0;font-weight:600;font-size:17px;cursor:pointer;min-height:32px}
 .toc ol{margin:8px 0 0;padding:0;list-style:none}.toc a{display:block;padding:8px 0;line-height:1.35;color:#4a4840;text-decoration:none;border-top:1px solid var(--rule)}.toc a:hover{text-decoration:underline}
 .text{font-size:19px;line-height:1.65}.text>:first-child{margin-top:0}
 .text h2{margin-top:64px;font-size:clamp(27px,2.5vw,36px);line-height:1.12;letter-spacing:-.035em}.text h3{margin-top:36px}
@@ -59,3 +59,4 @@ body.page{background:var(--night);color:var(--ink)}
 @media(max-width:1100px){.page header nav{display:none}.page header .tel{margin-left:auto}.cards{grid-template-columns:1fr 1fr}.read{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none}}
 @media(max-width:860px){.page .hero{grid-template-columns:minmax(0,1fr);min-height:0}.page .hero>div{padding:36px var(--gut) 40px}.page .hero>img{height:auto;aspect-ratio:4/3}.facts dl,.runs ol{grid-template-columns:minmax(0,1fr);gap:26px}}
 @media(max-width:560px){.page main{padding-top:60px}.cards{grid-template-columns:minmax(0,1fr);gap:40px}.page .hero p{font-size:19px}.text{font-size:18px}.text aside{padding:24px 20px}.page header .btn{margin-left:auto}.page #rest>footer{padding-bottom:44px}.shots img{height:300px}.crumbs [aria-current]{display:none}}
+.quote blockquote{background:#f4f2ec;border-color:var(--rule);color:var(--ink)}.quote blockquote p{color:var(--ink)}

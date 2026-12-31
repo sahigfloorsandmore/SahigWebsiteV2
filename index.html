@@ -33,10 +33,23 @@
 <a class="skip" href="#projects">Skip to our work</a>
 <header>
   <a class="mark" href="#top" aria-label="Sahig Design and Construction"><img src="logo/sahig-wordmark-dark.svg" alt="" width="115" height="34"><span aria-hidden="true">Design<br>and Construction</span></a>
-  <nav aria-label="Main"><a href="#residential">Residential</a><a href="#commercial">Commercial</a><a href="#projects">Portfolio</a><a href="#services">Services</a><a href="#reviews">Reviews</a><a href="#areas">Areas</a></nav>
+  <nav id="nav" aria-label="Main"><a href="#residential">Residential</a><a href="#commercial">Commercial</a><a href="#projects">Portfolio</a><details class="drop"><summary>Services</summary><div><a href="services/design-build">Design and build</a><a href="services/home-renovations">Home renovations</a><a href="services/kitchen-renovations">Kitchen renovations</a><a href="services/bathroom-renovations">Bathroom renovations</a><a href="services/commercial-renovations">Commercial renovations</a><a href="services/flooring">Flooring installation</a><a href="services/floor-levelling">Floor levelling and polishing</a><a href="services/epoxy-floors">Epoxy flake floors</a><a href="services/yards-and-landscaping">Yards and landscaping</a><a href="services/metal-fabrication">Metal fabrication</a><a href="services/mechanical-services">Mechanical services</a><a class="every" href="services">See all services</a></div></details><a href="#reviews">Reviews</a><a href="#areas">Areas</a></nav>
   <a class="tel" href="tel:+17789567287">(778) 956-7287</a>
   <a class="btn go" href="#estimate">Free estimate</a>
+  <button type="button" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
 </header>
+<script>
+(d=>{const h=d.querySelector('header'),b=h.querySelector('.menu'),s=h.querySelector('.drop'),small=matchMedia('(max-width:1100px)');let byHover=false,t;
+const menu=on=>{h.classList.toggle('navopen',on);b.setAttribute('aria-expanded',on);if(on)s.open=true},shut=()=>{s.open=byHover=false;menu(false)};
+b.onclick=()=>menu(!h.classList.contains('navopen'));
+s.onpointerenter=e=>{clearTimeout(t);if(e.pointerType==='mouse'&&!small.matches&&!s.open)s.open=byHover=true};
+s.onpointerleave=e=>{if(byHover&&e.pointerType==='mouse')t=setTimeout(shut,250)};
+s.firstElementChild.onclick=e=>{if(byHover){e.preventDefault();byHover=false}};
+d.addEventListener('click',e=>{if(!h.contains(e.target)||e.target.closest('nav a'))shut()});
+h.addEventListener('focusout',e=>{if(e.relatedTarget&&!small.matches&&!s.contains(e.relatedTarget))s.open=byHover=false});
+d.addEventListener('keydown',e=>{if(e.key!=='Escape'||!(s.open||h.classList.contains('navopen')))return;const back=small.matches?b:s.firstElementChild,inside=h.contains(d.activeElement);shut();if(inside)back.focus()});
+small.onchange=shut})(document)
+</script>
 
 <main id="top">
 <section id="hero">
@@ -228,7 +241,7 @@
 
 <section class="band" id="services">
   <h2>One team, start to finish</h2>
-  <p class="lede">Point at a room or choose a number to see how your project goes, step by step.</p>
+  <p class="lede">Choose a number to see how your project goes, step by step.</p>
   <div class="groups">
 <svg id="house" viewBox="0 0 880 574" role="group" aria-label="A house cut open to show each service: a new storey being drawn, the renovated shell, a remodelled kitchen and bathroom, and new floors, stairs and garage coating.">
 <g data-s="2"><rect x="90" y="370" width="550" height="180" fill="#fff"/><rect x="360" y="190" width="280" height="168" fill="#fff"/><rect x="640" y="400" width="210" height="150" fill="#fff"/><rect x="572" y="84" width="34" height="84" fill="#171813"/><path d="M365 62 L365 190 L640 190Z" fill="#eeebe2"/><path d="M365 44 L682 194 L682 212 L365 64Z" fill="#171813"/><rect x="90" y="370" width="10" height="190" fill="#171813"/><rect x="630" y="190" width="10" height="370" fill="#171813"/><rect x="630" y="388" width="232" height="14" fill="#171813"/><rect x="842" y="400" width="10" height="160" fill="#171813"/><rect x="378" y="370" width="8" height="180" fill="#171813"/><rect x="514" y="204" width="8" height="154" fill="#171813"/><rect x="545" y="232" width="66" height="78" fill="#e9e5da"/><path d="M578 232V310M545 271H611" fill="none" stroke="#3b3b34" stroke-width="3"/><path d="M545 232H611V310H545Z" fill="none" stroke="#3b3b34" stroke-width="4"/><rect x="404" y="400" width="62" height="84" fill="#e9e5da"/><path d="M435 400V484M404 442H466" fill="none" stroke="#3b3b34" stroke-width="3"/><path d="M404 400H466V484H404Z" fill="none" stroke="#3b3b34" stroke-width="4"/><path d="M668 528v-34q0-10 12-13l20-4 20-28q5-7 14-7h34q9 0 14 7l18 28 14 4q10 3 10 13v34z" fill="#3b3b34"/><path d="M714 477l15-21q3-4 8-4h12v25zM757 477v-25h10q5 0 8 4l13 21z" fill="#e9e5da"/><circle cx="702" cy="528" r="17" fill="#171813"/><circle cx="792" cy="528" r="17" fill="#171813"/><circle cx="702" cy="528" r="7" fill="#fff"/><circle cx="792" cy="528" r="7" fill="#fff"/><rect x="0" y="564" width="900" height="6" fill="#171813"/><g class="pin" data-main role="button" tabindex="0" aria-expanded="false" aria-controls="steps-2" aria-label="Renovation: see the steps"><circle cx="530" cy="130" r="25"/><text x="530" y="140">2</text></g></g>

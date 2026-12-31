@@ -404,7 +404,7 @@ export function createRoom(canvas, { reduced = false } = {}) {
     const az = v[0] * Math.PI / 180, el = v[1] * Math.PI / 180;
     if (!v[2]) {
       const halfW = W / 2 * Math.cos(az) + D / 2 * Math.sin(az), halfH = (W / 2 * Math.sin(az) + D / 2 * Math.cos(az)) * Math.sin(el) + H / 2 * Math.cos(el);
-      v[2] = size.wide ? Math.max(halfH * 1.13, halfW / (aspect * 0.82)) : Math.max(halfW * 1.02 / aspect, halfH * 1.12 / 0.56);
+      v[2] = size.wide ? Math.max(halfH * 1.13, halfW / (aspect * 0.82)) : Math.max(halfW * 1.1 / aspect, halfH * 1.12 / 0.56);
     } else if (!size.wide) v[2] = Math.max(v[2] / 0.5, v[2] * 0.95 / aspect);
     return v;
   }

@@ -259,3 +259,30 @@ header .mark span{font-size:12.5px;line-height:1.25;font-weight:500;letter-spaci
 /* links to the service pages */
 .groups li a{display:block;margin:-11px 0;padding:11px 0;text-decoration:none}.groups li a:hover{text-decoration:underline;text-decoration-color:var(--copper)}
 #rest>footer .all{width:100%;margin:0;font-size:15px;color:#d8d4c8}
+
+/* top menu: Services opens a list, and small screens get one menu button */
+.drop{position:relative}.drop summary{display:flex;align-items:center;gap:8px;padding:10px 0;font-weight:500;font-size:16px;white-space:nowrap;cursor:pointer;list-style:none}.drop summary::-webkit-details-marker{display:none}
+.drop summary::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.drop[open] summary::after{transform:translateY(3px) rotate(225deg)}.drop summary:hover{text-decoration:underline}
+.menu{display:none;position:relative;flex:none;width:44px;height:44px;margin-right:-10px;border:0;background:none;color:#fff;cursor:pointer}
+.menu i,.menu::before,.menu::after{content:"";position:absolute;left:10px;width:24px;height:2px;background:currentColor;transition:transform .2s}.menu::before{top:14px}.menu i{top:21px}.menu::after{top:28px}
+.navopen .menu i{opacity:0}.navopen .menu::before{transform:translateY(7px) rotate(45deg)}.navopen .menu::after{transform:translateY(-7px) rotate(-45deg)}
+@media(min-width:1101px){
+  .drop>div{position:absolute;top:calc(100% + 12px);left:50%;translate:-50%;width:max-content;display:grid;grid-template:repeat(6,auto)/auto auto;grid-auto-flow:column;gap:0 40px;padding:16px 28px;border:1px solid var(--line);border-top:2px solid var(--gold);background:var(--night);box-shadow:0 30px 60px -20px #000}
+  .drop>div::before{content:"";position:absolute;inset:-26px 0 100%}
+  .drop .every{color:var(--gold)}}
+@media(max-width:1100px){
+  .menu{display:block}header.navopen{z-index:20}
+  header.navopen nav,.page header.navopen nav{display:block;position:absolute;inset:100% 0 auto;height:calc(100dvh - 100%);margin:0;padding:8px var(--gut) 32px;overflow-y:auto;overscroll-behavior:contain;background:var(--night);border-bottom:1px solid var(--line)}
+  header nav>a,.drop summary{display:flex;min-height:52px;align-items:center;padding:0;font-size:20px;border-top:1px solid #ffffff1f}header nav>:first-child,.drop:first-child summary{border-top:0}.drop summary{justify-content:space-between}.drop summary::after{margin-right:6px}
+  .drop>div{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;padding:0 0 16px 14px}.drop>div a{display:flex;align-items:center;min-height:44px;padding:4px 0;line-height:1.25;white-space:normal;color:#e6e2d7}.drop .every{color:var(--gold)!important}}
+@media(prefers-reduced-motion:reduce){.drop summary::after,.menu i,.menu::before,.menu::after{transition:none}}
+
+/* phones: framed captions over the 3D home, a solid scroll hint, and footer links with room for a thumb */
+@media(max-width:1100px){.menu{margin-left:0}}
+@media(max-width:860px){
+  .barred .menu{margin-left:auto}#keep{background:var(--night);border-top:1px solid var(--line)}
+  .step:not(.pick)>div{width:auto;margin:0 12px 12px;flex:1;padding:20px;border:1px solid var(--line);border-radius:3px}
+  #rest>footer{gap:28px}#rest>footer nav{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;width:100%}#rest>footer nav a{display:flex;align-items:center;min-height:44px;line-height:1.25;text-decoration:none;border-top:1px solid #ffffff1f}
+  #rest>footer>:not(nav) a[href^="tel"],#rest>footer>:not(nav) a[href^="mailto"]{display:inline-block;padding:8px 0}}
+@media(max-width:560px){#sort button{padding:0 14px}}
+@media(max-width:380px){header{gap:8px}header .btn{padding:0 12px;font-size:15px}header .go::after{display:none}}

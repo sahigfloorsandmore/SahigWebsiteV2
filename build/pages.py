@@ -21,6 +21,20 @@ ALTS = json.loads((Path(__file__).parent / "photos.json").read_text(encoding="ut
 SIZE = {k: v[1:] for k, v in ALTS.items()}
 ALT = {k: v[0] for k, v in ALTS.items()}
 
+# Opens and closes the top menu. The homepage carries the same script.
+MENU_JS = """<script>
+(d=>{const h=d.querySelector('header'),b=h.querySelector('.menu'),s=h.querySelector('.drop'),small=matchMedia('(max-width:1100px)');let byHover=false,t;
+const menu=on=>{h.classList.toggle('navopen',on);b.setAttribute('aria-expanded',on);if(on)s.open=true},shut=()=>{s.open=byHover=false;menu(false)};
+b.onclick=()=>menu(!h.classList.contains('navopen'));
+s.onpointerenter=e=>{clearTimeout(t);if(e.pointerType==='mouse'&&!small.matches&&!s.open)s.open=byHover=true};
+s.onpointerleave=e=>{if(byHover&&e.pointerType==='mouse')t=setTimeout(shut,250)};
+s.firstElementChild.onclick=e=>{if(byHover){e.preventDefault();byHover=false}};
+d.addEventListener('click',e=>{if(!h.contains(e.target)||e.target.closest('nav a'))shut()});
+h.addEventListener('focusout',e=>{if(e.relatedTarget&&!small.matches&&!s.contains(e.relatedTarget))s.open=byHover=false});
+d.addEventListener('keydown',e=>{if(e.key!=='Escape'||!(s.open||h.classList.contains('navopen')))return;const back=small.matches?b:s.firstElementChild,inside=h.contains(d.activeElement);shut();if(inside)back.focus()});
+small.onchange=shut})(document)
+</script>"""
+
 
 def link(depth, path=""):
     """Relative link to a page, from a page `depth` folders down."""
@@ -95,8 +109,9 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
     u = lambda p="": link(depth, p)
     url = f"{SITE}/{path}"
     data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
-    services = "".join(f'<a href="{u("services/" + s["slug"])}">{e(s["name"])}</a>' for s in SERVICES)
     here = lambda p: ' aria-current="page"' if path == p else ""
+    menu = "".join(f'<a href="{u("services/" + s["slug"])}"{here("services/" + s["slug"])}>{e(s["name"])}</a>' for s in SERVICES)
+    services = "".join(f'<a href="{u("services/" + s["slug"])}">{e(s["name"])}</a>' for s in SERVICES)
     doc = f"""<!DOCTYPE html>
 <html lang="en-CA">
 <head>
@@ -128,10 +143,12 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <a class="skip" href="#main">Skip to the page</a>
 <header>
   <a class="mark" href="{u()}" aria-label="{NAME}, home"><img src="{up}logo/sahig-wordmark-dark.svg" alt="" width="115" height="34"><span aria-hidden="true">Design<br>and Construction</span></a>
-  <nav aria-label="Main"><a href="{u("services")}"{here("services")}>Services</a><a href="{u("#projects")}">Portfolio</a><a href="{u("blog")}"{here("blog")}>Guides</a><a href="{u("about")}"{here("about")}>About</a></nav>
+  <nav id="nav" aria-label="Main"><details class="drop"><summary>Services</summary><div>{menu}<a class="every" href="{u("services")}"{here("services")}>See all services</a></div></details><a href="{u("#projects")}">Portfolio</a><a href="{u("blog")}"{here("blog")}>Guides</a><a href="{u("about")}"{here("about")}>About</a></nav>
   <a class="tel" href="tel:+17789567287">(778) 956-7287</a>
   <a class="btn go" href="{u("#estimate")}">Free estimate</a>
+  <button type="button" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
 </header>
+{MENU_JS}
 <main id="main">
 {body}
 </main>
