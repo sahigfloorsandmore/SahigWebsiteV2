@@ -162,7 +162,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
   <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="{u("#projects")}">Portfolio</a></li><li><a href="{u("#reviews")}">Reviews</a></li><li><a href="{u("blog")}">Guides</a></li><li><a href="{u("about")}">About</a></li><li><a href="{u("#estimate")}">Free estimate</a></li></ul></nav>
   <div class="reach"><h2>Contact</h2>
     <a class="call" href="tel:+17789567287">(778) 956-7287</a>
-    <ul><li><a href="mailto:mark@sahig.ca">mark@sahig.ca</a></li><li><a href="mailto:admin@sahig.ca">admin@sahig.ca</a></li><li><a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a></li></ul>
+    <ul><li><a href="mailto:mark@sahig.ca">mark@sahig.ca</a></li><li><a href="mailto:admin@sahig.ca">admin@sahig.ca</a></li><li><a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a><a href="tel:+17788376496" aria-label="Call Marvin, (778) 837-6496">(778) 837-6496</a></li></ul>
     <p>31053 Peardonville Rd<br>Abbotsford, BC V2T 6K4</p><p>Monday to Friday, 8:00 am to 5:00 pm</p>
     <a class="line" href="https://www.google.com/maps/dir/?api=1&amp;destination=31053+Peardonville+Rd,+Abbotsford,+BC">Get directions</a></div>
   <div class="end"><p>© 2026 Sahig Floors and More Ltd., operating as {NAME}.</p><p>Homes and businesses from Vancouver to Chilliwack</p></div>
