@@ -307,3 +307,4 @@ header .mark span{font-size:12.5px;line-height:1.25;font-weight:500;letter-spaci
 #rest>footer .end a{display:inline-block;margin-left:14px;padding:6px 0;color:#e6e2d7}
 .say .hook{text-wrap:balance}
 @media(max-width:560px) and (min-height:701px){.pic{height:39svh}.credit{top:calc(60px + 39svh - 28px)}}
+#quote .fine{margin-top:10px;font-size:15px;line-height:1.4;color:#57554c}#quote .fine a{display:inline-block;padding:4px 0}
