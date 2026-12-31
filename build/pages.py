@@ -111,7 +111,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
     data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
     here = lambda p: ' aria-current="page"' if path == p else ""
     menu = "".join(f'<a href="{u("services/" + s["slug"])}"{here("services/" + s["slug"])}>{e(s["name"])}</a>' for s in SERVICES)
-    services = "".join(f'<a href="{u("services/" + s["slug"])}">{e(s["name"])}</a>' for s in SERVICES)
+    services = "".join(f'<li><a href="{u("services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)
     doc = f"""<!DOCTYPE html>
 <html lang="en-CA">
 <head>
@@ -156,11 +156,16 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <section class="ask"><div><h2>What should we build?</h2><p>Tell us about the space. The visit and the estimate are free.</p></div>
   <div class="cta"><a class="btn big go" href="{u("#estimate")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></section>
 <footer>
-  <p class="mark"><img src="{up}logo/sahig-logo-design-and-construction-dark.svg" alt="{NAME}" width="250" height="93" loading="lazy"></p>
-  <p>31053 Peardonville Rd, Abbotsford, BC V2T 6K4<br><a href="tel:+17789567287">(778) 956-7287</a><br><a href="mailto:mark@sahig.ca">mark@sahig.ca</a>, <a href="mailto:admin@sahig.ca">admin@sahig.ca</a>, <a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a></p>
-  <nav aria-label="Footer"><a href="{u("#projects")}">Portfolio</a><a href="{u("services")}">Services</a><a href="{u("blog")}">Blog</a><a href="{u("about")}">About</a><a href="{u("#estimate")}">Estimate</a></nav>
-  <nav class="all" aria-label="All services">{services}</nav>
-  <p>© 2026 Sahig Floors and More Ltd., operating as {NAME}.</p>
+  <div class="who"><img src="{up}logo/sahig-logo-design-and-construction-dark.svg" alt="{NAME}" width="320" height="119" loading="lazy">
+    <p>We draw it, show it to you in 3D, then build it.</p></div>
+  <nav class="does" aria-labelledby="f-does"><h2 id="f-does">Services</h2><ul>{services}</ul></nav>
+  <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="{u("#projects")}">Portfolio</a></li><li><a href="{u("#reviews")}">Reviews</a></li><li><a href="{u("blog")}">Guides</a></li><li><a href="{u("about")}">About</a></li><li><a href="{u("#estimate")}">Free estimate</a></li></ul></nav>
+  <div class="reach"><h2>Contact</h2>
+    <a class="call" href="tel:+17789567287">(778) 956-7287</a>
+    <ul><li><a href="mailto:mark@sahig.ca">mark@sahig.ca</a></li><li><a href="mailto:admin@sahig.ca">admin@sahig.ca</a></li><li><a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a></li></ul>
+    <p>31053 Peardonville Rd<br>Abbotsford, BC V2T 6K4</p><p>Monday to Friday, 8:00 am to 5:00 pm</p>
+    <a class="line" href="https://www.google.com/maps/dir/?api=1&amp;destination=31053+Peardonville+Rd,+Abbotsford,+BC">Get directions</a></div>
+  <div class="end"><p>© 2026 Sahig Floors and More Ltd., operating as {NAME}.</p><p>Homes and businesses from Vancouver to Chilliwack</p></div>
 </footer>
 </div>
 </body>
