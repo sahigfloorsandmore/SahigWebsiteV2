@@ -18,6 +18,7 @@ async function site(t, { env = { ADMIN_PASSWORD: 'right', RESEND_API_KEY: 'x' },
       if (u.pathname === '/rest/v1/settings') return req.method === 'GET' ? out(200, config ? [config] : []) : (config = body, out(201));
       if (req.method === 'POST') { rows.unshift({ id: String(rows.length + 1), created_at: new Date().toISOString(), ...body }); return out(201); }
       if (req.method === 'PATCH') { const r = rows.find(x => `eq.${x.id}` === u.searchParams.get('id')); return r ? out(200, [Object.assign(r, body)]) : out(200, []); }
+      if (req.method === 'DELETE') { const i = rows.findIndex(x => `eq.${x.id}` === u.searchParams.get('id')); return out(200, i < 0 ? [] : rows.splice(i, 1)); }
       out(200, rows);
     });
   });
@@ -42,6 +43,16 @@ test('a request is saved, emailed and shown in the lead center', async t => {
   assert.equal(rows.find(r => r.id === '1').status, 'Contacted');
   assert.equal((await call('PATCH', '/api/admin/leads/1', { status: 'Nope' }, cookie)).status, 400);
   assert.equal((await call('PATCH', '/api/admin/leads/99', { status: 'New' }, cookie)).status, 404);
+});
+test('removing a lead erases that lead only, and only when signed in', async t => {
+  const { rows, call, signIn } = await site(t);
+  for (let i = 0; i < 3; i++) await call('POST', '/api/leads', good);
+  assert.equal((await call('DELETE', '/api/admin/leads/2')).status, 401); assert.equal(rows.length, 3);
+  const cookie = await signIn();
+  assert.equal((await call('DELETE', '/api/admin/leads/2', null, cookie)).status, 200);
+  assert.deepEqual(rows.map(r => r.id), ['3', '1']);
+  assert.equal((await call('DELETE', '/api/admin/leads/2', null, cookie)).status, 404);
+  assert.equal((await call('DELETE', '/api/admin/leads', null, cookie)).status, 404); assert.equal(rows.length, 2);
 });
 test('leads stay private without the password', async t => {
   const { call } = await site(t);

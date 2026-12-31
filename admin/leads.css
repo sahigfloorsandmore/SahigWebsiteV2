@@ -24,6 +24,9 @@ header{display:flex;align-items:center;gap:16px;padding:14px max(18px,4vw);borde
 #list a{color:var(--gold);display:block;overflow-wrap:anywhere;padding:3px 0}
 #list .need{font-weight:600}#list .text{white-space:pre-line;overflow-wrap:anywhere;margin-top:6px;color:#e4e2d8}
 #list label{font-size:15px;color:var(--soft);display:grid;gap:4px;align-content:start}#list select{width:100%}
+#list .remove{justify-self:start;min-height:36px;margin-top:12px;padding:4px 0;background:none;border:0;color:var(--soft);font-size:15px;text-decoration:underline}#list .remove:hover{color:#ffb4a6}
+dialog{width:min(92vw,460px);padding:26px;background:var(--card);color:#fff;border:1px solid #6b6a5f;border-radius:4px}dialog::backdrop{background:#000b}
+dialog h2{font-size:22px;line-height:1.3;overflow-wrap:anywhere}dialog p{margin-top:10px;color:#e4e2d8}dialog .say{color:#ffb4a6}dialog div{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#erase{border-color:#ffb4a6;color:#ffb4a6;background:none}
 #routing{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);max-width:680px}#routing label{font-weight:600}#routing div{display:flex;gap:10px;margin:8px 0}#routing input{flex:1;min-width:0}#routing .say{color:var(--soft)}
 @media(max-width:760px){
   header{gap:8px}header h1{font-size:16px;line-height:1.2}header button{padding:8px 10px;font-size:14px}header img{width:76px;height:auto}

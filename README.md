@@ -11,7 +11,7 @@ Double-clicking `index.html` will not work. With Node 20 or newer installed, run
 
 ## Lead center
 
-The estimate form saves each request and emails it. Sign in at `/admin/leads` to see every lead, change its status, search, download a spreadsheet, and choose who gets the emails.
+The estimate form saves each request and emails it. Sign in at `/admin/leads` to see the current leads, change their status, search, remove a lead for good, download a spreadsheet, and choose who gets the emails.
 
 Leads are stored in the same Supabase database as the previous sahig.ca, so earlier leads show too. Nothing secret is in this repository. The settings are listed in `.env.example` and are entered in Hostinger:
 
@@ -24,6 +24,8 @@ Leads are stored in the same Supabase database as the previous sahig.ca, so earl
 | `LEAD_FROM_EMAIL` | Sender address. Resend only delivers to other people once sahig.ca is verified there. |
 
 On Hostinger, import this repository as a Node.js app: type Express, entry file `server.js`, no build script, Node 22. Do not choose the static website option, because the form and lead center need the server. `npm test` checks both.
+
+Completed leads leave the current list and stay under Completed. Remove erases a lead from the database.
 
 ## What is here
 
