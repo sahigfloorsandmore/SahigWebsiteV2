@@ -153,7 +153,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 {body}
 </main>
 <div id="rest">
-<section class="ask"><div><h2>What should we build?</h2><p>Tell us about the space. The visit and the estimate are free.</p><p class="sure">Insured, with WorkSafeBC coverage and a warranty on our work</p></div>
+<section class="ask"><div><h2>What should we build?</h2><p>Tell us about the space. The visit and the estimate are free.</p><p class="sure">Insured, with WorkSafeBC coverage and a warranty. <a href="{u("#covered")}">See what's covered</a></p></div>
   <div class="cta"><a class="btn big go" href="{u("#estimate")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></section>
 <footer>
   <div class="who"><img src="{up}logo/sahig-logo-design-and-construction-dark.svg" alt="{NAME}" width="320" height="119" loading="lazy">
@@ -263,7 +263,7 @@ page("about", "About Sahig Design and Construction in Abbotsford, BC", "Sahig st
 <li><h3>Transparent service</h3><p>No hidden fees and no complicated jargon. You get honest advice and clear communication from the first measurement to the final walkthrough.</p></li>
 <li><h3>Design first</h3><p>We always start with drawings and a 3D rendered design, so you see the space before we build it.</p></li>
 <li><h3>Insured, with WorkSafeBC coverage</h3><p>Our company is insured, and we have WorkSafeBC coverage for our workers.</p></li>
-<li><h3>Work under warranty</h3><p>We warranty our work and our installation.</p></li></ul></section>
+<li><h3>Up to 2 years of warranty</h3><p>We warranty our installation for up to 2 years. Materials are covered only if you buy them from us. The manufacturer's warranty is separate. Ask us what applies to your project.</p></li></ul></section>
 <section class="band facts"><h2>Our mission</h2><p class="lede">To bridge the gap between high-end design and competitive pricing, so homeowners and businesses across the Lower Mainland can enjoy a space that is beautifully designed and professionally built.</p></section>
 <section class="band names"><h2>Our names</h2><p>You may know us as Sahig Floors and More. That is still our legal name, Sahig Floors and More Ltd. We now operate as {NAME}, because design, renovation and building have become a big part of what we do. Some of our reviews mention MCN, which is our company too.</p></section>
 <section class="band split asked"><div><h2>Where we work</h2><p class="lede">{", ".join(CITIES[:-1])} and {CITIES[-1]}.</p></div><div><h2>What we do</h2><ul class="others">{"".join(f'<li><a href="{link(1, "services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)}</ul></div></section>""",
