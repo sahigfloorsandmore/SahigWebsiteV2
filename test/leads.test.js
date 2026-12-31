@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { createServer } from '../lib/app.js';
+import { createStore } from '../lib/leads.js';
+
+const good = { space: 'Commercial', name: 'Test Person', phone: '604 555 0199', email: 'test@example.com', service: 'Flooring', contact: 'Phone call', details: 'Two rooms\nAbbotsford' };
+const listen = app => new Promise(r => { const s = http.createServer(app).listen(0, '127.0.0.1', () => r({ s, url: `http://127.0.0.1:${s.address().port}` })); });
+
+async function site(t, { env = { ADMIN_PASSWORD: 'right', RESEND_API_KEY: 'x' }, dbDown = false, mail } = {}) {
+  const rows = [], mails = []; let config = null;
+  // A small stand-in for the Supabase REST API.
+  const db = await listen((req, res) => {
+    let b = ''; req.on('data', d => b += d).on('end', () => {
+      const u = new URL(req.url, 'http://x'), body = b && JSON.parse(b), out = (c, v) => { res.writeHead(c); res.end(v === undefined ? '' : JSON.stringify(v)); };
+      if (dbDown) return out(500, { message: 'down' });
+      assert.equal(req.headers.apikey, 'k');
+      if (u.pathname === '/rest/v1/settings') return req.method === 'GET' ? out(200, config ? [config] : []) : (config = body, out(201));
+      if (req.method === 'POST') { rows.unshift({ id: String(rows.length + 1), created_at: new Date().toISOString(), ...body }); return out(201); }
+      if (req.method === 'PATCH') { const r = rows.find(x => `eq.${x.id}` === u.searchParams.get('id')); return r ? out(200, [Object.assign(r, body)]) : out(200, []); }
+      out(200, rows);
+    });
+  });
+  const app = await listen(createServer(env, { store: createStore({ ...env, SUPABASE_URL: db.url, SUPABASE_SERVICE_ROLE_KEY: 'k' }), mail: mail || (async (l, to) => { mails.push({ l, to }); return []; }) }));
+  t.after(() => { db.s.close(); app.s.close(); });
+  const call = (method, path, body, cookie) => fetch(app.url + path, { method, redirect: 'manual', headers: { 'Content-Type': 'application/json', ...(cookie && { cookie }) }, body: body && JSON.stringify(body) });
+  const signIn = async () => (await call('POST', '/api/admin/session', { password: 'right' })).headers.get('set-cookie').split(';')[0];
+  return { rows, mails, call, signIn };
+}
+
+test('a request is saved, emailed and shown in the lead center', async t => {
+  const { rows, mails, call, signIn } = await site(t);
+  assert.equal((await call('POST', '/api/leads', good)).status, 200);
+  assert.equal(rows[0].message, '[Commercial] Two rooms\nAbbotsford');
+  assert.equal(rows[0].contact_method, 'Call');
+  const cookie = await signIn();
+  await call('PUT', '/api/admin/recipients', { recipients: 'a@example.com, b@example.com' }, cookie);
+  assert.deepEqual((await (await call('GET', '/api/admin/leads', null, cookie)).json()).recipients, ['a@example.com', 'b@example.com']);
+  await call('POST', '/api/leads', good); await new Promise(r => setTimeout(r, 100));
+  assert.deepEqual(mails.map(m => m.to), [['admin@sahig.ca'], ['a@example.com', 'b@example.com']]);
+  assert.equal((await call('PATCH', '/api/admin/leads/1', { status: 'Contacted' }, cookie)).status, 200);
+  assert.equal(rows.find(r => r.id === '1').status, 'Contacted');
+  assert.equal((await call('PATCH', '/api/admin/leads/1', { status: 'Nope' }, cookie)).status, 400);
+  assert.equal((await call('PATCH', '/api/admin/leads/99', { status: 'New' }, cookie)).status, 404);
+});
+test('leads stay private without the password', async t => {
+  const { call } = await site(t);
+  const later = String(Date.now() + 1e9);
+  for (const c of [undefined, 'sahig_admin=', `sahig_admin=${later}.x`, `sahig_admin=${later}`]) {
+    assert.equal((await call('GET', '/api/admin/leads', null, c)).status, 401);
+    assert.equal((await call('PATCH', '/api/admin/leads/1', { status: 'New' }, c)).status, 401);
+    assert.equal((await call('PUT', '/api/admin/recipients', { recipients: 'a@b.co' }, c)).status, 401);
+  }
+  for (let i = 0; i < 8; i++) assert.equal((await call('POST', '/api/admin/session', { password: 'sahigadmin' })).status, 401);
+  assert.equal((await call('POST', '/api/admin/session', { password: 'right' })).status, 429);
+});
+test('nobody can sign in when no password is set', async t => {
+  const { call } = await site(t, { env: {} });
+  for (const password of ['', 'undefined', 'sahigadmin']) assert.equal((await call('POST', '/api/admin/session', { password })).status, 503);
+});
+test('a lead is never lost silently', async t => {
+  const byMail = await site(t, { dbDown: true });
+  assert.equal((await byMail.call('POST', '/api/leads', good)).status, 200); assert.equal(byMail.mails.length, 1);
+  const none = await site(t, { dbDown: true, mail: async () => { throw new Error('off'); } });
+  assert.equal((await none.call('POST', '/api/leads', good)).status, 502);
+});
+test('bad requests and spam are not saved', async t => {
+  const { rows, call } = await site(t);
+  assert.equal((await call('POST', '/api/leads', { ...good, website: 'spam' })).status, 200);
+  for (const bad of [{ name: '' }, { email: 'nope' }, { phone: '12' }, { name: { a: 1 } }]) assert.equal((await call('POST', '/api/leads', { ...good, ...bad })).status, 400);
+  assert.equal(rows.length, 0);
+  for (let i = 0; i < 6; i++) await call('POST', '/api/leads', good);
+  assert.equal((await call('POST', '/api/leads', good)).status, 429);
+});
+test('pages keep their addresses and private files stay private', async t => {
+  const { call } = await site(t);
+  for (const p of ['/', '/blog', '/about', '/services', '/services/flooring', '/sitemap.xml', '/admin/leads', '/style.css', '/logo/favicon.svg']) assert.equal((await call('GET', p)).status, 200, p);
+  const r = await call('GET', '/blog/'); assert.equal(r.status, 301); assert.equal(r.headers.get('location'), '/blog');
+  assert.equal((await call('GET', '//evil.example/')).headers.get('location'), '/evil.example');
+  for (const p of ['/server.js', '/package.json', '/lib/app.js', '/.env', '/.env.example', '/.git/config', '/build/pages.py', '/blog/..%2f..%2fserver.js', '/blog/%2e%2e/server.js', '/README.md', '/nope']) assert.equal((await call('GET', p)).status, 404, p);
+});

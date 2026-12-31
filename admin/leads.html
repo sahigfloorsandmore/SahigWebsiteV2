@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lead center | Sahig</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+<link rel="stylesheet" href="/admin/leads.css">
+</head>
+<body>
+<main id="signin" hidden>
+  <form id="login">
+    <img src="/logo/sahig-wordmark-dark.svg" alt="Sahig" width="150" height="44">
+    <h1>Lead center</h1>
+    <input type="text" name="username" value="sahig" autocomplete="username" hidden>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="gold">Sign in</button>
+    <p class="say" role="alert"></p>
+  </form>
+</main>
+
+<div id="center" hidden>
+  <header>
+    <img src="/logo/sahig-wordmark-dark.svg" alt="Sahig" width="115" height="34">
+    <h1>Lead center</h1>
+    <button id="refresh">Refresh</button>
+    <button id="out">Sign out</button>
+  </header>
+  <main>
+    <p id="notice" role="status" hidden></p>
+    <div id="tabs" role="group" aria-label="Show leads by status"></div>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search name, phone, email or project" aria-label="Search leads">
+      <button id="export">Download as spreadsheet</button>
+    </div>
+    <p id="say" role="status"></p>
+    <ul id="list"></ul>
+    <form id="routing">
+      <label for="recipients">Send an email for each new lead to</label>
+      <div><input id="recipients" type="text" autocomplete="off" spellcheck="false"><button>Save</button></div>
+      <p class="say" role="status">Separate addresses with commas.</p>
+    </form>
+  </main>
+</div>
+<noscript>The lead center needs JavaScript.</noscript>
+<script type="module" src="/admin/leads.js"></script>
+</body>
+</html>

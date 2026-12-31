@@ -262,9 +262,18 @@ if (!reduced) {
   allButton.addEventListener('click', () => moveReviews(!wall.classList.contains('moving')));
   new IntersectionObserver(([e]) => wall.classList.toggle('away', !e.isIntersecting)).observe(wall);
 }
-$('#quote').addEventListener('submit', e => {
+$('#quote').addEventListener('submit', async e => {
   e.preventDefault();
-  $('#sent').textContent = 'This is a preview, so nothing was sent. On the live site this goes to admin@sahig.ca.';
+  const form = e.currentTarget, say = $('#sent'), button = form.querySelector('.go');
+  if (/claude/.test(location.hostname)) { say.textContent = 'This is a preview, so nothing was sent. On the live site this goes to the Sahig lead center.'; return; }
+  button.disabled = true; say.textContent = 'Sending...';
+  try {
+    const res = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) { form.reset(); wrote = ''; say.textContent = "Thank you. We have your request and will contact you to set up a visit."; }
+    else say.textContent = `${data.message || 'Your request did not go through.'} You can also call (778) 956-7287.`;
+  } catch { say.textContent = 'Your request did not go through. Please try again, or call (778) 956-7287.'; }
+  button.disabled = false;
 });
 
 async function start() {
