@@ -163,7 +163,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
   <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="{u("#projects")}">Portfolio</a></li><li><a href="{u("#reviews")}">Reviews</a></li><li><a href="{u("blog")}">Guides</a></li><li><a href="{u("about")}">About</a></li><li><a href="{u("#estimate")}">Free estimate</a></li></ul></nav>
   <div class="reach"><h2>Contact</h2>
     <ul><li><a class="call" href="tel:+17789567287">(778) 956-7287</a><a href="mailto:mark@sahig.ca">mark@sahig.ca</a></li><li><a class="call" href="tel:+17788376496">(778) 837-6496</a><a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a></li><li><a href="mailto:admin@sahig.ca">admin@sahig.ca</a></li></ul>
-    <p>31053 Peardonville Rd<br>Abbotsford, BC V2T 6K4</p><p>Monday to Friday, 8:00 am to 5:00 pm</p>
+    <p>31053 Peardonville Rd<br>Abbotsford, BC V2T 6K7</p><p>Monday to Friday, 8:00 am to 5:00 pm</p>
     <a class="line" href="https://www.google.com/maps/dir/?api=1&amp;destination=31053+Peardonville+Rd,+Abbotsford,+BC">Get directions</a></div>
   <div class="end"><p>© 2026 Sahig Floors and More Ltd., operating as {NAME}. <a href="{u("privacy")}">Privacy</a></p><p>Homes and businesses from Vancouver to Chilliwack</p></div>
 </footer>
@@ -180,7 +180,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 PAGES, kind_date = [], {}
 BUSINESS = {"@type": "HomeAndConstructionBusiness", "@id": f"{SITE}/#business", "name": NAME, "alternateName": "Sahig Floors and More", "legalName": "Sahig Floors and More Ltd.", "url": f"{SITE}/", "telephone": "+1-778-956-7287",
             "sameAs": ["https://www.google.com/maps?cid=2953526309058410965", "https://www.facebook.com/profile.php?id=61588266270369", "https://www.instagram.com/sahigconstruction/", "https://www.yelp.ca/biz/sahig-floors-and-more-abbotsford"],
-            "address": {"@type": "PostalAddress", "streetAddress": "31053 Peardonville Rd", "addressLocality": "Abbotsford", "addressRegion": "BC", "postalCode": "V2T 6K4", "addressCountry": "CA"}}
+            "address": {"@type": "PostalAddress", "streetAddress": "31053 Peardonville Rd", "addressLocality": "Abbotsford", "addressRegion": "BC", "postalCode": "V2T 6K7", "addressCountry": "CA"}}
 
 # articles
 ARTICLES = []
@@ -283,7 +283,7 @@ page("privacy", "Privacy | Sahig Design and Construction", "What happens to the 
 <h2>How long we keep it</h2><p>We keep your request and photos for up to 2 years after our last contact with you. You can ask us to remove them sooner.</p>
 <h2>When you only visit</h2><p>We have no advertising or visitor tracking on this website, and we don't set cookies for visitors.</p><p>The lettering and the map come from Google. Your browser asks Google for them, so Google receives your internet address. <a href="https://policies.google.com/privacy">Google's privacy policy</a> explains what it does with it.</p>
 <h2>Your choices</h2><p>You can ask to see the information we hold about you, ask us to correct it, or ask us to remove it. Email <a href="mailto:admin@sahig.ca">admin@sahig.ca</a> or call <a href="tel:+17789567287">(778) 956-7287</a>.</p><p>If you'd rather not use the form, you can call us instead.</p><p>If you are not happy with our answer, you can contact the <a href="https://www.oipc.bc.ca/">Office of the Information and Privacy Commissioner for British Columbia</a>.</p>
-<h2>Who we are</h2><p>Sahig Floors and More Ltd., operating as {NAME}<br>31053 Peardonville Rd, Abbotsford, BC V2T 6K4</p>
+<h2>Who we are</h2><p>Sahig Floors and More Ltd., operating as {NAME}<br>31053 Peardonville Rd, Abbotsford, BC V2T 6K7</p>
 </div></section>""", [trail, BUSINESS])
 
 if not PREVIEW:
