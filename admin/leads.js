@@ -124,14 +124,10 @@ async function handOver(by) {
   const lead = sending, notes = $('#notes').value.trim(), buttons = send.querySelectorAll('button');
   buttons.forEach(b => b.disabled = true); sendSay.textContent = by === 'email' ? 'Sending...' : '';
   try {
-    let email = $('#who').value;
-    if (!email) {
-      email = $('#new-email').value.trim().toLowerCase();
-      managers = (await api('POST', 'managers', { name: $('#new-name').value, email })).managers; drawTeam(); fillWho(email);
-    }
-    const m = managers.find(x => x.email === email);
-    sent[lead.id] = (await api('POST', `leads/${encodeURIComponent(lead.id)}/send`, { email, notes, by })).sent;
-    send.close(); draw(); $('#say').textContent = by === 'email' ? `Sent to ${m.name}.` : `Assigned to ${m.name}. Your email app should open. Press send there.`; $('#say').focus();
+    const m = managers.find(x => x.email === $('#who').value) || { name: $('#new-name').value.trim(), email: $('#new-email').value.trim() };
+    const d = await api('POST', `leads/${encodeURIComponent(lead.id)}/send`, { ...m, notes, by });
+    sent[lead.id] = d.sent; if (d.managers && !d.warning) { managers = d.managers; drawTeam(); }
+    send.close(); draw(); $('#say').textContent = by === 'email' ? `Sent to ${m.name}.` : `Assigned to ${m.name}. Your email app should open. Press send there.`; if (d.warning) $('#say').textContent += ` ${d.warning}`; $('#say').focus();
     if (by === 'app') {
       const link = appLink(lead, m, notes);
       if (/\.\.\.(%0D|$)/.test(link)) $('#say').textContent += ' Long text was shortened to fit, so check it first.';

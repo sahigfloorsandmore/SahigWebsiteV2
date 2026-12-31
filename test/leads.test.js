@@ -7,7 +7,7 @@ import { createStore, createMailer } from '../lib/leads.js';
 const good = { space: 'Commercial', name: 'Test Person', phone: '604 555 0199', email: 'test@example.com', service: 'Flooring', contact: 'Phone call', details: 'Two rooms\nAbbotsford' };
 const listen = app => new Promise(r => { const s = http.createServer(app).listen(0, '127.0.0.1', () => r({ s, url: `http://127.0.0.1:${s.address().port}` })); });
 
-async function site(t, { env = { ADMIN_PASSWORD: 'right', RESEND_API_KEY: 'x' }, dbDown = false, mail } = {}) {
+async function site(t, { settingsRule, env = { ADMIN_PASSWORD: 'right', RESEND_API_KEY: 'x' }, dbDown = false, mail } = {}) {
   const rows = [], mails = [], assigned = [], settings = new Map();
   // A small stand-in for the Supabase REST API.
   const db = await listen((req, res) => {
@@ -16,8 +16,13 @@ async function site(t, { env = { ADMIN_PASSWORD: 'right', RESEND_API_KEY: 'x' },
       if (dbDown) return out(500, { message: 'down' });
       assert.equal(req.headers.apikey, 'k');
       if (u.pathname === '/rest/v1/settings') {
-        if (req.method === 'POST') { settings.set(body.key, { ...settings.get(body.key), ...body }); return out(201); }
-        const want = u.searchParams.get('key'), hit = [...settings.values()].filter(r => want.startsWith('like.') ? r.key.startsWith(want.slice(5, -1)) : want === `eq.${r.key}`);
+        const want = u.searchParams.get('key') || '', hit = [...settings.values()].filter(r => want.startsWith('like.') ? r.key.startsWith(want.slice(5, -1)) : want === `eq.${r.key}`);
+        if (req.method === 'POST') {
+          if (u.search || settings.has(body.key)) return out(400, { code: '42P10', message: 'no unique constraint' });
+          const no = settingsRule?.(body); if (no) return out(400, no);
+          settings.set(body.key, body); return out(201);
+        }
+        if (req.method === 'PATCH') { hit.forEach(r => Object.assign(r, body)); return out(200, hit); }
         if (req.method === 'DELETE') { hit.forEach(r => settings.delete(r.key)); return out(204); }
         return out(200, hit);
       }
@@ -64,23 +69,40 @@ test('a lead is sent to a project manager with notes', async t => {
   await call('POST', '/api/leads', good);
   const cookie = await signIn(), dana = { name: 'Dana', email: 'dana@example.com' }, go = body => call('POST', '/api/admin/leads/1/send', body, cookie);
   for (const [m, p, b] of [['POST', '/api/admin/managers', dana], ['DELETE', '/api/admin/managers/x'], ['POST', '/api/admin/leads/1/send', dana]]) assert.equal((await call(m, p, b)).status, 401);
-  assert.equal((await go({ email: dana.email })).status, 400); // Only people on the list can get leads.
+  assert.equal((await go({ email: dana.email })).status, 400);
   assert.equal((await call('POST', '/api/admin/managers', { name: 'Bad', email: 'x' }, cookie)).status, 400);
   assert.equal((await call('POST', '/api/admin/managers', dana, cookie)).status, 200);
-  assert.equal((await go({ email: dana.email, notes: 'Call before noon' })).status, 200);
+  assert.equal((await go({ email: dana.email, name: 'Dana', notes: 'Call before noon' })).status, 200);
   assert.deepEqual(assigned.map(([l, m, n, office]) => [l.name, m, n, office]), [['Test Person', dana, 'Call before noon', 'admin@sahig.ca']]);
-  await go({ email: dana.email, notes: 'Second', by: 'app' }); assert.equal(assigned.length, 1);
+  await go({ ...dana, notes: 'Second', by: 'app' }); assert.equal(assigned.length, 1);
   const seen = await (await call('GET', '/api/admin/leads', null, cookie)).json();
   assert.deepEqual(seen.sent['1'].map(s => [s.name, s.notes, s.by]), [['Dana', 'Second', 'app'], ['Dana', 'Call before noon', 'email']]);
   assert.deepEqual(seen.recipients, ['admin@sahig.ca']);
   assert.deepEqual((await (await call('DELETE', '/api/admin/managers/dana%40example.com', null, cookie)).json()).managers, []);
   await call('DELETE', '/api/admin/leads/1', null, cookie); assert.equal(rows.length, 0); assert.ok(!settings.has('lead:1'));
 });
+test('saving works when no column may be empty, and a refused save does not stop the email', async t => {
+  const dana = { name: 'Dana', email: 'dana@example.com', notes: 'Hi' };
+  const strict = await site(t, { settingsRule: b => ['webhook_secret', 'instagram_webhook', 'linkedin_webhook'].some(c => b[c] == null) && { code: '23502', message: 'null value' } });
+  await strict.call('POST', '/api/leads', good); let cookie = await strict.signIn();
+  let d = await (await strict.call('POST', '/api/admin/leads/1/send', dana, cookie)).json();
+  assert.equal(d.warning, ''); assert.deepEqual(d.managers, [{ name: 'Dana', email: 'dana@example.com' }]);
+  const old = await site(t, { settingsRule: b => 'webhook_secret' in b && { code: 'PGRST204', message: 'no column' } });
+  await old.call('POST', '/api/leads', good); cookie = await old.signIn();
+  assert.equal((await (await old.call('POST', '/api/admin/leads/1/send', dana, cookie)).json()).warning, '');
+  const shut = await site(t, { settingsRule: () => ({ code: '42501', message: 'row-level security', details: 'private' }) });
+  await shut.call('POST', '/api/leads', good); cookie = await shut.signIn();
+  const r = await shut.call('POST', '/api/admin/leads/1/send', dana, cookie); d = await r.json();
+  assert.equal(r.status, 200); assert.equal(shut.assigned.length, 1); assert.match(d.warning, /service role key/);
+  const other = await site(t, { settingsRule: () => ({ code: '23514', message: 'check constraint', details: 'private' }) });
+  cookie = await other.signIn(); const m = await (await other.call('POST', '/api/admin/managers', dana, cookie)).json();
+  assert.match(m.message, /23514: check constraint/); assert.ok(!m.message.includes('private'));
+});
 test('an email that is refused is not shown as sent', async t => {
   const { call, signIn } = await site(t, { mail: Object.assign(async () => [], { assign: async () => { throw Object.assign(new Error('403'), { refused: true }); } }) });
   await call('POST', '/api/leads', good); const cookie = await signIn();
   await call('POST', '/api/admin/managers', { name: 'Dana', email: 'dana@example.com' }, cookie);
-  const r = await call('POST', '/api/admin/leads/1/send', { email: 'dana@example.com' }, cookie);
+  const r = await call('POST', '/api/admin/leads/1/send', { name: 'Dana', email: 'dana@example.com' }, cookie);
   assert.equal(r.status, 502); assert.match((await r.json()).message, /not verified in Resend/);
   assert.deepEqual((await (await call('GET', '/api/admin/leads', null, cookie)).json()).sent, {});
 });
