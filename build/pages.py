@@ -160,7 +160,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
     <p>We draw it, show it to you in 3D, then build it.</p>
     <ul class="social" aria-label="Our profiles"><li><a href="https://www.google.com/maps?cid=2953526309058410965">Google</a></li><li><a href="https://www.facebook.com/profile.php?id=61588266270369">Facebook</a></li><li><a href="https://www.instagram.com/sahigconstruction/">Instagram</a></li><li><a href="https://www.yelp.ca/biz/sahig-floors-and-more-abbotsford">Yelp</a></li></ul></div>
   <nav class="does" aria-labelledby="f-does"><h2 id="f-does">Services</h2><ul>{services}</ul></nav>
-  <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="{u("#projects")}">Portfolio</a></li><li><a href="{u("#reviews")}">Reviews</a></li><li><a href="{u("blog")}">Guides</a></li><li><a href="{u("about")}">About</a></li><li><a href="{u("#estimate")}">Free estimate</a></li></ul></nav>
+  <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="{u("#projects")}">Portfolio</a></li><li><a href="{u("#reviews")}">Reviews</a></li><li><a href="{u("blog")}">Guides</a></li><li><a href="{u("about")}">About</a></li><li><a href="{u("#estimate")}">Free estimate</a></li><li><a href="https://delivery.sahig.ca/">Delivery and moving</a></li></ul></nav>
   <div class="reach"><h2>Contact</h2>
     <ul><li><a class="call" href="tel:+17789567287">(778) 956-7287</a><a href="mailto:mark@sahig.ca">mark@sahig.ca</a></li><li><a class="call" href="tel:+17788376496">(778) 837-6496</a><a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a></li><li><a href="mailto:admin@sahig.ca">admin@sahig.ca</a></li></ul>
     <p>31053 Peardonville Rd<br>Abbotsford, BC V2T 6K7</p><p>Monday to Friday, 8:00 am to 5:00 pm</p>
