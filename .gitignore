@@ -5,3 +5,4 @@ node_modules/
 !.env.example
 *.zip
 __pycache__/
+Projects Completed/
