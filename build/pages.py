@@ -1,4 +1,4 @@
-"""Builds /blog, /about, /services, sitemap.xml and robots.txt as plain HTML.
+"""Builds /blog, /about, /book, /services, sitemap.xml and robots.txt as plain HTML.
 
 Run from anywhere:  python build/pages.py
 Text lives in build/articles/*.md and build/services.py. No packages needed.
@@ -103,15 +103,20 @@ def crumbs(depth, trail):
     return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>', data
 
 
-def page(path, title, description, body, graph, image="open-plan-kitchen-living-room-renovation", kind="website"):
+def page(path, title, description, body, graph, image="open-plan-kitchen-living-room-renovation", kind="website", ask=True):
     depth = path.count("/") + 1
     up = "../" * depth
     u = lambda p="": link(depth, p)
     url = f"{SITE}/{path}"
     data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+    picture = image if "." in image else f"portfolio/{image}.webp"
+    form = "#quote" if 'id="quote"' in body else u("#estimate")
     here = lambda p: ' aria-current="page"' if path == p else ""
     menu = "".join(f'<a href="{u("services/" + s["slug"])}"{here("services/" + s["slug"])}>{e(s["name"])}</a>' for s in SERVICES)
     services = "".join(f'<li><a href="{u("services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)
+    invite = f"""<section class="ask"><div><h2>What should we build?</h2><p>Tell us about the space. The visit and the estimate are free.</p><p class="sure">Insured, with WorkSafeBC coverage and a warranty. <a href="{u("#covered")}">See what's covered</a></p></div>
+  <div class="cta"><a class="btn big go" href="{u("#estimate")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></section>
+""" if ask else ""
     doc = f"""<!DOCTYPE html>
 <html lang="en-CA">
 <head>
@@ -127,7 +132,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/portfolio/{image}.webp">
+<meta property="og:image" content="{SITE}/{picture}">
 <meta name="theme-color" content="#0c0d0b">
 <link rel="icon" href="{up}favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 256x256">
 <link rel="icon" type="image/svg+xml" href="{up}logo/favicon.svg">
@@ -145,7 +150,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
   <a class="mark" href="{u()}" aria-label="{NAME}, home"><img src="{up}logo/sahig-wordmark-dark.svg" alt="" width="115" height="34"><span aria-hidden="true">Design<br>and Construction</span></a>
   <nav id="nav" aria-label="Main"><details class="drop"><summary>Services</summary><div>{menu}<a class="every" href="{u("services")}"{here("services")}>See all services</a></div></details><a href="{u("#projects")}">Portfolio</a><a href="{u("blog")}"{here("blog")}>Guides</a><a href="{u("about")}"{here("about")}>About</a></nav>
   <a class="tel" href="tel:+17789567287">(778) 956-7287</a>
-  <a class="btn go" href="{u("#estimate")}">Free estimate</a>
+  <a class="btn go" href="{form}">Free estimate</a>
   <button type="button" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
 </header>
 {MENU_JS}
@@ -153,9 +158,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 {body}
 </main>
 <div id="rest">
-<section class="ask"><div><h2>What should we build?</h2><p>Tell us about the space. The visit and the estimate are free.</p><p class="sure">Insured, with WorkSafeBC coverage and a warranty. <a href="{u("#covered")}">See what's covered</a></p></div>
-  <div class="cta"><a class="btn big go" href="{u("#estimate")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></section>
-<footer>
+{invite}<footer>
   <div class="who"><img src="{up}logo/sahig-logo-design-and-construction-dark.svg" alt="{NAME}" width="320" height="119" loading="lazy">
     <p>We draw it, show it to you in 3D, then build it.</p>
     <ul class="social" aria-label="Our profiles"><li><a href="https://www.google.com/maps?cid=2953526309058410965">Google</a></li><li><a href="https://www.facebook.com/profile.php?id=61588266270369">Facebook</a></li><li><a href="https://www.instagram.com/sahigconstruction/">Instagram</a></li><li><a href="https://www.yelp.ca/biz/sahig-floors-and-more-abbotsford">Yelp</a></li></ul></div>
@@ -270,6 +273,21 @@ page("about", "About Sahig Design and Construction in Abbotsford, BC", "Sahig st
 <section class="band names"><h2>Our names</h2><p>You may know us as Sahig Floors and More. That is still our legal name, Sahig Floors and More Ltd. We now operate as {NAME}, because design, renovation and building have become a big part of what we do. Some of our reviews mention MCN, which is our company too.</p></section>
 <section class="band split asked"><div><h2>Where we work</h2><p class="lede">{", ".join(CITIES[:-1])} and {CITIES[-1]}.</p></div><div><h2>What we do</h2><ul class="others">{"".join(f'<li><a href="{link(1, "services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)}</ul></div></section>""",
      [{"@type": "AboutPage", "@id": f"{SITE}/about#page", "url": f"{SITE}/about", "name": f"About {NAME}", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], "open-plan-kitchen-living-room-renovation")
+
+# book: the page to link from Google, Facebook and Instagram. The form is copied from index.html, so change it there.
+nav, trail = crumbs(1, [("Free estimate", "book")])
+quote = re.search(r'<form id="quote">.*?</form>', (ROOT / "index.html").read_text(encoding="utf-8"), re.S)[0].replace('href="privacy"', f'href="{link(1, "privacy")}"')
+page("book", "Book a Free Visit and Estimate in Abbotsford | Sahig", "Book a free visit and estimate for your renovation, kitchen, bathroom, floors or business space. Send a few details and photos, or call (778) 956-7287.",
+     f"""<section class="book band">
+<div class="bookhead">{nav}<h1>Book your free visit and estimate</h1><p class="lede">Send a few details. We'll contact you to set a day and time.</p></div>
+{quote}
+<div class="after"><h2>What happens next</h2>
+<ol><li><b>We contact you</b><span>By phone or email, whichever you choose.</span></li><li><b>We visit the space</b><span>We look at it together and talk through what you want.</span></li><li><b>You get your estimate</b><span>The visit and the estimate are free.</span></li></ol>
+<p class="sure">Insured, with WorkSafeBC coverage and a warranty. <a href="{link(1, "#covered")}">See what's covered</a></p>
+<p>Rather talk? Call <a href="tel:+17789567287">(778) 956-7287</a>, Monday to Friday, 8:00 am to 5:00 pm.</p></div>
+</section>
+<script type="module" src="../quote.js"></script>""",
+     [{"@type": "ContactPage", "@id": f"{SITE}/book#page", "url": f"{SITE}/book", "name": "Book a free visit and estimate", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], "brand/sizes/link-preview-1200x630.png", ask=False)
 
 # privacy: say only what the site and lead center really do (lib/app.js, lib/leads.js)
 nav, trail = crumbs(1, [("Privacy", "privacy")])
