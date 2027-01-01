@@ -21,9 +21,12 @@ Leads are stored in the same Supabase database as the previous sahig.ca, so earl
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | The lead database |
 | `RESEND_API_KEY` | Sends the lead emails |
 | `LEAD_RECIPIENT_EMAILS` | Who gets them, until this is changed in the lead center |
+| `DELIVERY_SITE_URL` | Web address of the Sahig Delivery website. Its form can send leads here only once this is set. |
 | `LEAD_FROM_EMAIL` | Sender address. Resend only delivers to other people once sahig.ca is verified there. |
 
 On Hostinger, import this repository as a Node.js app: type Express, entry file `server.js`, no build script, Node 22. Do not choose the static website option, because the form and lead center need the server. `npm test` checks both.
+
+Leads from the Sahig Delivery website arrive here too. Each lead shows its business, and the list can be filtered. In the database a delivery lead's message starts with `[Sahig Delivery]`; every other lead is Design and Construction.
 
 Customers can attach up to 6 photos. The page makes them smaller and removes their location data, and they are kept in a private Supabase storage bucket, `lead-photos`, which the server creates with the first photo. Only a signed-in person can open them. They are attached when a lead is emailed to a project manager, and erased with Remove.
 

@@ -149,12 +149,40 @@ test('the automatic reply goes out once a day per address and never from the tes
   const env = { ADMIN_PASSWORD: 'right', RESEND_API_KEY: 'x', LEAD_FROM_EMAIL: 'leads@example.com' }, wait = () => new Promise(r => setTimeout(r, 80));
   const s = await site(t, { env });
   await s.call('POST', '/api/leads', good); await wait(); await s.call('POST', '/api/leads', { ...good, email: 'TEST@example.com' }); await wait();
-  assert.deepEqual(s.thanked, [['test@example.com', 'admin@sahig.ca']]);
+  assert.deepEqual(s.thanked, [['test@example.com', 'admin@sahig.ca', false]]);
   for (const n of [1, 2, 3, 4]) await s.call('POST', '/api/leads', { ...good, email: `p${n}@example.com` }); await wait();
   assert.equal(s.thanked.length, 3); // One visitor can cause three a day.
   const again = await site(t, { env }); again.rows.push({ id: '9', email: good.email }); // Known from the database after a restart.
   await again.call('POST', '/api/leads', good); await wait(); assert.equal(again.thanked.length, 0);
   const plain = await site(t); await plain.call('POST', '/api/leads', good); await wait(); assert.equal(plain.thanked.length, 0);
+});
+test('the delivery site sends leads here, from its own address only', async t => {
+  const env = { ADMIN_PASSWORD: 'right', RESEND_API_KEY: 'x', LEAD_FROM_EMAIL: 'x@example.com', DELIVERY_SITE_URL: 'delivery.example.com/' };
+  const s = await site(t, { env }), home = 'https://delivery.example.com';
+  const job = { business: 'delivery', name: 'Mo', phone: '604 555 0100', email: '', service: 'Moving', from: 'Surrey', to: 'Langley', date: '2027-01-05', details: 'One sofa' };
+  const from = (origin, body, method = 'POST', path = '/api/leads') => fetch(s.url + path, { method, headers: { 'Content-Type': 'application/json', ...(origin && { Origin: origin }) }, body: body && JSON.stringify(body) });
+  let r = await from(home, null, 'OPTIONS'); assert.equal(r.status, 204); assert.equal(r.headers.get('access-control-allow-origin'), home); assert.match(r.headers.get('access-control-allow-headers'), /X-Photo-Pass/);
+  assert.equal((await from(home, null, 'OPTIONS', '/api/leads/photos/1')).status, 204);
+  for (const bad of ['https://evil.example', 'http://delivery.example.com', 'https://delivery.example.com.evil.example']) { r = await from(bad, null, 'OPTIONS'); assert.equal(r.status, 403); assert.equal(r.headers.get('access-control-allow-origin'), null); }
+  assert.equal((await from(home, null, 'GET', '/api/admin/leads')).headers.get('access-control-allow-origin'), null);
+  for (const o of [undefined, 'https://evil.example', 'https://sahig.ca']) assert.equal((await from(o, job)).status, 403);
+  r = await from(home, job); assert.equal(r.status, 200); assert.ok((await r.json()).photoPass);
+  assert.equal(s.rows[0].message, '[Sahig Delivery]\nFrom: Surrey\nTo: Langley\nDay: 2027-01-05\nOne sofa');
+  await from('https://www.delivery.example.com', { ...job, service: 'Garbage disposal', to: '', date: 'x', email: 'mo@example.com' });
+  assert.equal(s.rows[0].message, '[Sahig Delivery]\nWhere: Surrey\nOne sofa');
+  await new Promise(r => setTimeout(r, 80)); assert.deepEqual(s.thanked, [['mo@example.com', 'admin@sahig.ca', true]]);
+  assert.equal((await from(home, { ...job, email: 'bad' })).status, 400);
+  assert.equal((await s.call('POST', '/api/leads', { ...good, email: '' })).status, 400); // The main form still needs one.
+});
+test('emails name the right business', async t => {
+  const real = globalThis.fetch, out = []; globalThis.fetch = async (u, o) => { out.push(JSON.parse(o.body)); return new Response('{}'); }; t.after(() => { globalThis.fetch = real; });
+  const send = createMailer({ RESEND_API_KEY: 'x', LEAD_FROM_EMAIL: 'Sahig Website <leads@example.com>' }), lead = { name: 'Mo', phone: '1', email: '', service: 'Moving', message: '[Sahig Delivery]\nFrom: Surrey' };
+  await send(lead, ['a@example.com'], 'https://x'); await send.assign(lead, { name: 'D', email: 'd@example.com' }, '', 'o@example.com'); await send.thank('c@example.com', 'o@example.com', true);
+  await send({ ...lead, email: 'c@example.com', message: '[Residential] Hi' }, ['a@example.com'], 'https://x'); await send.thank('c@example.com', 'o@example.com', false);
+  assert.deepEqual(out.map(m => m.subject), ['New Sahig Delivery lead: Mo, Moving', 'Sahig Delivery lead for you: Mo, Moving', 'We got your request | Sahig Delivery', 'New lead: Mo, Moving', 'We got your request | Sahig Design and Construction']);
+  assert.ok(!('reply_to' in out[0])); assert.equal(out[2].from, 'Sahig Delivery <leads@example.com>'); assert.equal(out[4].from, 'Sahig Website <leads@example.com>');
+  for (const m of out.slice(0, 3)) { assert.match(m.html, /Delivery, Moving and Garbage Disposal/); assert.ok(!/Design and Construction|\[Sahig/.test(m.html)); }
+  for (const m of out.slice(3)) assert.ok(!/Sahig Delivery/.test(m.html));
 });
 test('leads stay private without the password', async t => {
   const { call } = await site(t);
