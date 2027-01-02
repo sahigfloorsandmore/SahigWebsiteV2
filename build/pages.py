@@ -132,6 +132,8 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
     data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
     picture = image if "." in image else f"portfolio/{image}.webp"
     form = "#quote" if 'id="quote"' in body else u("invite-to-bid/form" if path == "invite-to-bid" else "book")
+    # The builders' pages have this as their gold button instead.
+    bid = "" if path.startswith("invite-to-bid") else f'<a href="{u("invite-to-bid/form")}">Invite us to bid</a>'
     here = lambda p: ' aria-current="page"' if path == p else ""
     menu = "".join(f'<a href="{u("services/" + s["slug"])}"{here("services/" + s["slug"])}>{e(s["name"])}</a>' for s in SERVICES)
     services = "".join(f'<li><a href="{u("services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)
@@ -169,7 +171,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <a class="skip" href="#main">Skip to the page</a>
 <header>
   <a class="mark" href="{u()}" aria-label="{NAME}, home"><img src="{up}logo/sahig-wordmark-dark.svg?v=3" alt="" width="115" height="34"><span aria-hidden="true">Design<br>and Construction</span></a>
-  <nav id="nav" aria-label="Main"><details class="drop"><summary>Services</summary><div>{menu}<a class="every" href="{u("services")}"{here("services")}>See all services</a></div></details><a href="{u("#projects")}">Portfolio</a><a href="{u("blog")}"{here("blog")}>Guides</a><a href="{u("about")}"{here("about")}>About</a></nav>
+  <nav id="nav" aria-label="Main"><details class="drop"><summary>Services</summary><div>{menu}<a class="every" href="{u("services")}"{here("services")}>See all services</a></div></details><a href="{u("#projects")}">Portfolio</a><a href="{u("blog")}"{here("blog")}>Guides</a><a href="{u("about")}"{here("about")}>About</a>{bid}</nav>
   <a class="tel" href="tel:+17789567287">(778) 956-7287</a>
   <a class="btn go" href="{form}">{"Invite to bid" if path.startswith("invite-to-bid") else "Free estimate"}</a>
   <button type="button" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
