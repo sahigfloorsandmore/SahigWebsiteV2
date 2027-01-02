@@ -76,3 +76,6 @@ body.page{background:var(--night);color:var(--ink)}
 .job img{display:block;width:100%;height:auto;aspect-ratio:auto;border-radius:3px}
 .job.one{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px clamp(32px,6vw,110px);align-items:center}.job.one>div{display:block}.job.one .words{margin-top:24px}.job.one>ul{margin-top:0}
 @media(max-width:860px){.job>div,.job.one{grid-template-columns:minmax(0,1fr)}.job li{flex-basis:calc(var(--r)*210px)}}
+
+/* property managers and realtors: the form closes the page, so its heading is a full-size h2 */
+.page .bookhead h2{font-size:clamp(34px,3.9vw,58px)}.papers{margin-top:40px;max-width:60ch;font-size:19px}

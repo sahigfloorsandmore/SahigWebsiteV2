@@ -1,4 +1,4 @@
-"""Builds /blog, /about, /book, /services, /areas, sitemap.xml and robots.txt as plain HTML.
+"""Builds /blog, /about, /book, /property-managers-realtors, /services, /areas, sitemap.xml and robots.txt as plain HTML.
 
 Run from anywhere:  python build/pages.py
 Text lives in build/articles/*.md, build/services.py and build/areas.py. No packages needed.
@@ -154,7 +154,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&amp;display=swap">
 <link rel="stylesheet" href="{up}style.css">
-<link rel="stylesheet" href="{up}pages.css?v=2">
+<link rel="stylesheet" href="{up}pages.css?v=3">
 <script type="application/ld+json">{data}</script>
 </head>
 <body class="page">
@@ -176,7 +176,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
     <p>We draw it, show it to you in 3D, then build it.</p>
     <ul class="social" aria-label="Our profiles"><li><a href="https://www.google.com/maps?cid=2953526309058410965">Google</a></li><li><a href="https://www.facebook.com/profile.php?id=61588266270369">Facebook</a></li><li><a href="https://www.instagram.com/sahigconstruction/">Instagram</a></li><li><a href="https://www.yelp.ca/biz/sahig-floors-and-more-abbotsford">Yelp</a></li></ul></div>
   <nav class="does" aria-labelledby="f-does"><h2 id="f-does">Services</h2><ul>{services}</ul></nav>
-  <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="{u("#projects")}">Portfolio</a></li><li><a href="{u("#reviews")}">Reviews</a></li><li><a href="{u("blog")}">Guides</a></li><li><a href="{u("about")}">About</a></li><li><a href="{u("#estimate")}">Free estimate</a></li><li><a href="https://delivery.sahig.ca/">Delivery and moving</a></li></ul></nav>
+  <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="{u("#projects")}">Portfolio</a></li><li><a href="{u("#reviews")}">Reviews</a></li><li><a href="{u("blog")}">Guides</a></li><li><a href="{u("about")}">About</a></li><li><a href="{u("#estimate")}">Free estimate</a></li><li><a href="{u("property-managers-realtors")}">Managers and realtors</a></li><li><a href="https://delivery.sahig.ca/">Delivery and moving</a></li></ul></nav>
   <div class="reach"><h2>Contact</h2>
     <ul><li><a class="call" href="tel:+17789567287">(778) 956-7287</a><a href="mailto:mark@sahig.ca">mark@sahig.ca</a></li><li><a class="call" href="tel:+17788376496">(778) 837-6496</a><a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a></li><li><a href="mailto:admin@sahig.ca">admin@sahig.ca</a></li></ul>
     <p>31053 Peardonville Rd<br>Abbotsford, BC V2T 6K7</p><p>Monday to Friday, 8:00 am to 5:00 pm</p>
@@ -321,6 +321,52 @@ page("book", "Book a Free Visit and Estimate in Abbotsford | Sahig", "Book a fre
 </section>
 <script type="module" src="../quote.js"></script>""",
      [{"@type": "ContactPage", "@id": f"{SITE}/book#page", "url": f"{SITE}/book", "name": "Book a free visit and estimate", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], "brand/sizes/link-preview-1200x630.png?v=2", ask=False)
+
+# property managers and realtors: the page our introduction emails link to. Same form as /book.
+# Say only what the rest of the site says. No response times, prices, client names or emergency work.
+path = "property-managers-realtors"
+kind_date[path] = "2027-01-02"
+nav, trail = crumbs(1, [("Property managers and realtors", path)])
+job_form = quote.replace("Which rooms, what you want to change, your city", "The address, what needs doing, and when we can see it").replace("Get my free estimate", "Send us this job")
+assert job_form.count("Send us this job") == 1 and "The address, what" in job_form
+
+
+def job(title, words, photos):
+    shots = "".join(f'<li style="--r:{TILES[n][0] / TILES[n][1]:.3f}"><figure>{img(1, n, alt=TILES[n][2])}<figcaption>{e(c)}</figcaption></figure></li>' for n, c in photos)
+    return f'<section class="band job"><div><h2>{e(title)}</h2><div class="words">{"".join(f"<p>{inline(x, 1)}</p>" for x in words)}</div></div><ul>{shots}</ul></section>\n'
+
+
+PRO_SERVICES = ["flooring", "bathroom-renovations", "kitchen-renovations", "home-renovations", "commercial-renovations", "floor-levelling", "epoxy-floors", "yards-and-landscaping"]
+title = "Contractor for Property Managers and Realtors | Sahig"
+description = "Floors, bathrooms, kitchens and common areas for property managers, stratas, landlords and realtors, from Vancouver to Chilliwack. Insured. Free estimate."
+photo = "amenity-lounge-wood-floor-pool-table-north-vancouver"
+page(path, title, description,
+     f"""<section class="hero"><div>{nav}<h1>Floors and renovations for the properties you manage or sell</h1><p>One contractor for a single suite floor, a bathroom or a whole renovation, from Vancouver to Chilliwack.</p><div class="cta"><a class="btn big go" href="#quote">Send us a job</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></div>{img(1, photo, lazy=False, alt=TILES[photo][2])}</section>
+"""
+     + job("For property and strata managers", [
+         "Inside the suites, we replace [floors](services/flooring) and renovate [bathrooms](services/bathroom-renovations) and [kitchens](services/kitchen-renovations). In the shared parts of a building, we work on stairs, hallways, lobbies, common rooms and amenity rooms.",
+         "You can hire us for one floor in one suite, or for a [commercial renovation](services/commercial-renovations) with drawings, permit help and the build in one plan."],
+         [("common-room-vinyl-plank-floor-lower-mainland-bc", "Common room, vinyl plank"), ("commercial-carpet-stairs-black-nosing", "Carpeted stairs with black edges"), ("office-hallway-carpet-tile-glass-partitions", "Office hallway, carpet tile")])
+     + job("For realtors", [
+         "Before a listing, we can replace a worn floor or redo a tired bathroom or kitchen. After a sale, we can renovate for the buyers once they have the keys.",
+         "The visit and the estimate are free, so you and your client can see the cost before you decide what is worth doing."],
+         [("condo-vinyl-plank-floor-city-view-surrey", "Vinyl plank condo, Surrey"), ("black-marble-look-bathroom-double-vanity", "Long double vanity, Burnaby"), ("walk-in-shower-lit-niche-marble-look-tile", "Shower with a lit niche, Langley")])
+     + job("Everyone can see it before they approve it", [
+         "Owners, councils and sellers rarely read a floor plan the same way. We draw the renovation and show it in 3D first, so they can all look at the same picture and ask for changes before anything is built.",
+         "This Surrey kitchen shows how it goes, from the old room to the design to the finished one."],
+         [("kitchen-before-renovation", "Before"), ("kitchen-renovation-3d-design", "3D design"), ("kitchen-renovation-white-island", "Finished")])
+     + f"""<section class="band facts"><h2>For your files</h2><dl><div><dt>Insured</dt><dd>When you hire us, you hire an insured company.</dd></div><div><dt>WorkSafeBC coverage</dt><dd>WorkSafeBC insures workers who are hurt on the job in BC. We have that coverage.</dd></div><div><dt>Up to 2 years of warranty</dt><dd>On our installation. Terms and conditions apply when the materials aren't from us or our partner supplier. The manufacturer's warranty is separate, and your exact warranty is written in the contract you sign.</dd></div></dl><p class="papers">Does your building or brokerage need proof of insurance or WorkSafeBC coverage? Ask us when you send the job.</p></section>
+<section class="band split asked"><div><h2>Where we work</h2><p class="lede">{cities(1)}.</p><p>Choose a linked city to see photos of our work there.</p></div><div><h2>What we do</h2><ul class="others">{"".join(f'<li><a href="{link(1, "services/" + x)}">{e(SERVICE[x]["name"])}</a></li>' for x in PRO_SERVICES)}</ul></div></section>
+<section class="book band">
+<div class="bookhead"><h2>Send us a job</h2><p class="lede">Tell us about the property. We'll contact you to set up a visit.</p></div>
+{job_form}
+<div class="after"><h2>How a job works</h2>
+<ol><li><b>Send the address and photos</b><span>Use the form, or call us.</span></li><li><b>We visit</b><span>We look at the space and talk through what you need.</span></li><li><b>You get an estimate</b><span>The visit and the estimate are free.</span></li><li><b>You approve it</b><span>Nothing starts before you say yes.</span></li><li><b>We do the work</b><span>One team, from start to finish.</span></li></ol>
+<p>Rather talk? Call <a href="tel:+17789567287">(778) 956-7287</a>, Monday to Friday, 8:00 am to 5:00 pm, or email <a href="mailto:mark@sahig.ca">mark@sahig.ca</a>.</p></div>
+</section>
+<script type="module" src="../quote.js"></script>""",
+     [{"@type": "Service", "@id": f"{SITE}/{path}#service", "name": "Floors and renovations for property managers and realtors", "description": description, "url": f"{SITE}/{path}", "image": f"{SITE}/portfolio/{photo}.webp", "provider": {"@id": f"{SITE}/#business"},
+       "serviceType": [SERVICE[x]["name"] for x in PRO_SERVICES], "areaServed": CITIES, "audience": [{"@type": "Audience", "audienceType": x} for x in ("Property managers", "Strata managers", "Landlords", "Realtors")]}, trail, BUSINESS], photo, ask=False)
 
 # privacy: say only what the site and lead center really do (lib/app.js, lib/leads.js)
 nav, trail = crumbs(1, [("Privacy", "privacy")])
