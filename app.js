@@ -1,5 +1,5 @@
 // Page behaviour. Everything readable is already in the HTML; this adds the 3D home.
-import './quote.js';
+import './quote.js?v=3';
 const $ = s => document.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const steps = [...document.querySelectorAll('.step')];
@@ -65,7 +65,6 @@ if (!reduced) {
 const bar = $('#bar'), hide = new Set([hero]);
 const barWatch = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? hide.add(e.target) : hide.delete(e.target)); bar.classList.toggle('up', !hide.size); document.body.classList.toggle('barred', !hide.size); });
 barWatch.observe(hero); barWatch.observe($('#story')); barWatch.observe($('#estimate'));
-document.querySelectorAll('[data-space]').forEach(a => a.addEventListener('click', () => { $(`#q-space [value=${a.dataset.space}]`).checked = true; }));
 
 let floor = 'hardwood', cabinet = '#30363d';
 
@@ -82,7 +81,7 @@ const rooms = {
     floors: { concrete: ['Concrete', '#aaa9a6'], flakegrey: ['Grey epoxy', '#8f9295'], flakecharcoal: ['Charcoal epoxy', '#45484c'], flaketan: ['Tan epoxy', '#b3a68f'] } },
 };
 const photo = $('#photo');
-let roomName = 'kitchen', photoReady = false, photoAsked = false, wrote = '';
+let roomName = 'kitchen', photoReady = false, photoAsked = false;
 for (const [name, r] of Object.entries(rooms)) {
   r.chosen = { cabinets: 'charcoal', floors: Object.keys(r.floors)[0] };
   r.box = document.createElement('div'); r.box.dataset.room = name;
@@ -136,11 +135,9 @@ $('#cabinet-choice').addEventListener('change', e => {
   showLook(roomName, 'cabinets', e.target.dataset.look);
   if (roomName === 'kitchen') { cabinet = e.target.value; if (room) { room.setCabinets(cabinet); wake(); } }
 });
-document.querySelectorAll('[data-service]').forEach(a => a.addEventListener('click', () => { $('#q-service').value = a.dataset.service; }));
-$('#ask').addEventListener('click', () => {
-  const r = rooms[roomName], d = $('#q-details');
-  $('#q-service').value = r.service;
-  if (!d.value || d.value === wrote) d.value = wrote = r.say(r.chosen.cabinets, r.floors[r.chosen.floors][0].toLowerCase());
+$('#ask').addEventListener('click', e => {
+  const r = rooms[roomName];
+  e.currentTarget.href = 'book?' + new URLSearchParams({ service: r.service, details: r.say(r.chosen.cabinets, r.floors[r.chosen.floors][0].toLowerCase()) });
 });
 // Portfolio: sort by type or room, slide each row, switch stages, and open any photo full screen.
 const sorter = $('#sort'), viewer = $('#viewer'), cases = [...document.querySelectorAll('.case')];
@@ -263,8 +260,6 @@ if (!reduced) {
   allButton.addEventListener('click', () => moveReviews(!wall.classList.contains('moving')));
   new IntersectionObserver(([e]) => wall.classList.toggle('away', !e.isIntersecting)).observe(wall);
 }
-// The form itself is in quote.js. Once sent, the finishes picker may write in it again.
-$('#quote').addEventListener('reset', () => { wrote = ''; });
 
 async function start() {
   try {

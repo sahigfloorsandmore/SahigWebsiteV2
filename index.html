@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
 <link rel="preload" as="image" href="img/hero.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","@id":"https://sahig.ca/#business","name":"Sahig Design and Construction","alternateName":"Sahig Floors and More","legalName":"Sahig Floors and More Ltd.","description":"Residential and commercial design and build contractor: drawings, 3D rendered design, permit help, renovation and remodelling.","url":"https://sahig.ca/","sameAs":["https://www.google.com/maps?cid=2953526309058410965","https://www.facebook.com/profile.php?id=61588266270369","https://www.instagram.com/sahigconstruction/","https://www.yelp.ca/biz/sahig-floors-and-more-abbotsford"],"logo":"https://sahig.ca/brand/sizes/icon-dark-512.png?v=2","image":"https://sahig.ca/brand/sizes/link-preview-1200x630.png?v=2","telephone":"+1-778-956-7287","email":["mark@sahig.ca","admin@sahig.ca","marvin@sahig.ca"],"address":{"@type":"PostalAddress","streetAddress":"31053 Peardonville Rd","addressLocality":"Abbotsford","addressRegion":"BC","postalCode":"V2T 6K7","addressCountry":"CA"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"17:00"},"areaServed":["Vancouver","Burnaby","Surrey","White Rock","Richmond","Delta","North Vancouver","West Vancouver","Coquitlam","Port Coquitlam","Port Moody","New Westminster","Langley","Abbotsford","Maple Ridge","Pitt Meadows","Mission","Chilliwack"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Design and build"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Renovation drawings and 3D rendered design"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Building permit assistance"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Full home renovations"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Kitchen remodelling"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Bathroom remodelling"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Flooring installation"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Floor levelling and polishing"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Epoxy flake floors"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Metal fabrication"}}]}}
 </script>
@@ -35,7 +35,7 @@
   <a class="mark" href="#top" aria-label="Sahig Design and Construction"><img src="logo/sahig-wordmark-dark.svg?v=3" alt="" width="115" height="34"><span aria-hidden="true">Design<br>and Construction</span></a>
   <nav id="nav" aria-label="Main"><a href="#projects">Portfolio</a><details class="drop"><summary>Services</summary><div><a href="services/design-build">Design and build</a><a href="services/home-renovations">Home renovations</a><a href="services/kitchen-renovations">Kitchen renovations</a><a href="services/bathroom-renovations">Bathroom renovations</a><a href="services/commercial-renovations">Commercial renovations</a><a href="services/flooring">Flooring installation</a><a href="services/floor-levelling">Floor levelling and polishing</a><a href="services/epoxy-floors">Epoxy flake floors</a><a href="services/yards-and-landscaping">Yards and landscaping</a><a href="services/metal-fabrication">Metal fabrication</a><a href="services/mechanical-services">Mechanical services</a><a class="every" href="services">See all services</a></div></details><a href="#reviews">Reviews</a><a href="#areas">Areas</a></nav>
   <a class="tel" href="tel:+17789567287">(778) 956-7287</a>
-  <a class="btn go" href="#estimate">Free estimate</a>
+  <a class="btn go" href="book">Free estimate</a>
   <button type="button" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
 </header>
 <script>
@@ -59,7 +59,7 @@ small.onchange=shut})(document)
     <p class="hook">See it before we build it</p>
     <h1>Design-build and renovation contractor in Abbotsford</h1>
     <p>For homes and businesses across the Lower Mainland. You get drawings and a 3D design first, then we make it real.</p>
-    <p class="cta"><a class="btn big go" href="#estimate">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></p>
+    <p class="cta"><a class="btn big go" href="book">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></p>
     <p class="sure">Insured, with WorkSafeBC coverage and a warranty. <a href="#covered">See what's covered</a></p>
   </div>
 </section>
@@ -95,12 +95,12 @@ small.onchange=shut})(document)
   <section class="step close" id="kitchens"><div>
     <h2>Kitchen remodelling</h2>
     <p>Cabinets, counters, lighting and floors, all in one plan.</p>
-    <p class="cta"><a class="btn big go" href="#estimate" data-service="Kitchen remodel">Plan my kitchen</a></p>
+    <p class="cta"><a class="btn big go" href="book?service=Kitchen%20remodel">Plan my kitchen</a></p>
   </div></section>
   <section class="step close" id="bathrooms"><div>
     <h2>Bathroom remodelling</h2>
     <p>A new vanity, or a full rebuild with tile, tub and fixtures.</p>
-    <p class="cta"><a class="btn big go" href="#estimate" data-service="Bathroom remodel">Plan my bathroom</a></p>
+    <p class="cta"><a class="btn big go" href="book?service=Bathroom%20remodel">Plan my bathroom</a></p>
   </div></section>
   <section class="step close pick" id="finishes"><div>
     <h2>Try your finishes</h2>
@@ -122,7 +122,7 @@ small.onchange=shut})(document)
       <label><input type="radio" name="floor" id="f-lvp" value="lvp"><span><i style="background:#90847a"></i>Vinyl plank</span></label>
       <label><input type="radio" name="floor" id="f-tile" value="tile"><span><i style="background:#bdb7ae"></i>Tile</span></label>
     </fieldset>
-    <p class="cta"><a class="btn big go" href="#estimate" id="ask">Ask about this look</a></p>
+    <p class="cta"><a class="btn big go" href="book" id="ask">Ask about this look</a></p>
     <p class="note">Design illustration, not a finished project.</p>
   </div></section>
 </div>
@@ -145,7 +145,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Bathrooms" style="--r:1.539"><button type="button" class="open" aria-label="View Ensuite shower full screen"><img src="portfolio/modern-ensuite-double-shower-black-fixtures-north-vancouver.webp" width="1170" height="760" loading="lazy" draggable="false" alt="Walk-in double shower with stone-look tile and black fixtures, North Vancouver, BC" data-stage="Finished" class=on></button><figcaption>Ensuite shower</figcaption></figure>
       <figure class="frame" data-room="Kitchens" style="--r:1.646"><button type="button" class="open" aria-label="View Suite kitchen full screen"><img src="portfolio/suite-kitchen-light-wood-cabinets-north-vancouver.webp" width="1170" height="711" loading="lazy" draggable="false" alt="Suite kitchen with light wood cabinets and steel appliances, North Vancouver, BC" data-stage="Finished" class=on></button><figcaption>Suite kitchen</figcaption></figure>
       <figure class="frame" data-room="Exteriors" style="--r:1.558"><button type="button" class="open" aria-label="View From the street full screen"><img src="portfolio/new-homes-exterior-street-view-north-vancouver.webp" width="1170" height="751" loading="lazy" draggable="false" alt="Two finished modern homes seen from the street, North Vancouver, BC" data-stage="Finished" class=on></button><figcaption>From the street</figcaption></figure>
-      <div class="next"><p>Building or finishing a home?</p><a class="btn big go" href="#estimate" data-space="Residential">Plan my home</a></div>
+      <div class="next"><p>Building or finishing a home?</p><a class="btn big go" href="book?space=Residential">Plan my home</a></div>
     </div>
   </article>
   <article class="case" data-kind="Commercial" aria-labelledby="case-commercial">
@@ -164,7 +164,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Commercial spaces" style="--r:1.333"><button type="button" class="open" aria-label="View Lobby renovation, Whistler full screen"><img src="portfolio/commercial-lobby-renovation-timber-beams.webp" width="1600" height="1200" loading="lazy" draggable="false" alt="Large lobby with timber beams and pendant lights being renovated, Whistler, BC" data-stage="Finished" class=on></button><figcaption>Lobby renovation, Whistler</figcaption></figure>
       <figure class="frame" data-room="Commercial spaces" style="--r:1.067"><button type="button" class="open" aria-label="View Gym weights area full screen"><img src="portfolio/gym-rubber-tile-floor-weights-area-lower-mainland-bc.webp" width="1387" height="1300" loading="lazy" draggable="false" alt="Gym with black rubber floor tiles in the weights area, Lower Mainland, BC" data-stage="Finished" class=on></button><figcaption>Gym weights area</figcaption></figure>
       <figure class="frame" data-room="Commercial spaces" style="--r:1.333"><button type="button" class="open" aria-label="View Private office full screen"><img src="portfolio/private-office-blue-grey-carpet-tile-lower-mainland-bc.webp" width="1600" height="1200" loading="lazy" draggable="false" alt="Private office with dark patterned carpet tile, Lower Mainland, BC" data-stage="Finished" class=on></button><figcaption>Private office</figcaption></figure>
-      <div class="next"><p>Need your space ready to open?</p><a class="btn big go" href="#estimate" data-space="Commercial">Plan my business space</a></div>
+      <div class="next"><p>Need your space ready to open?</p><a class="btn big go" href="book?space=Commercial">Plan my business space</a></div>
     </div>
   </article>
   <article class="case" data-kind="Residential" aria-labelledby="case-baths">
@@ -184,7 +184,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Bathrooms" style="--r:0.750"><button type="button" class="open" aria-label="View Vanity with lit mirrors, Langley full screen"><img src="portfolio/floating-double-vanity-marble-look-wall-langley.webp" width="975" height="1300" loading="lazy" draggable="false" alt="Long double vanity against a marble-look wall with lit mirrors, Langley, BC" data-stage="Finished" class=on></button><figcaption>Vanity with lit mirrors, Langley</figcaption></figure>
       <figure class="frame" data-room="Bathrooms" style="--r:1.333"><button type="button" class="open" aria-label="View Tub with a pebble accent, North Vancouver full screen"><img src="portfolio/bathroom-tub-surround-pebble-accent-north-vancouver.webp" width="1600" height="1200" loading="lazy" draggable="false" alt="Tub with large beige wall tile and a pebble accent strip, North Vancouver, BC" data-stage="Finished" class=on></button><figcaption>Tub with a pebble accent, North Vancouver</figcaption></figure>
       <figure class="frame" data-room="Bathrooms" style="--r:0.750"><button type="button" class="open" aria-label="View Narrow walk-in shower, Burnaby full screen"><img src="portfolio/narrow-shower-marble-look-tile-burnaby.webp" width="975" height="1300" loading="lazy" draggable="false" alt="Narrow walk-in shower with marble-look tile, Burnaby, BC" data-stage="Finished" class=on></button><figcaption>Narrow walk-in shower, Burnaby</figcaption></figure>
-      <div class="next"><p>Ready for a better bathroom?</p><a class="btn big go" href="#estimate" data-space="Residential">Plan my bathroom</a></div>
+      <div class="next"><p>Ready for a better bathroom?</p><a class="btn big go" href="book?space=Residential">Plan my bathroom</a></div>
     </div>
   </article>
   <article class="case" data-kind="Commercial" aria-labelledby="case-commercial-floors">
@@ -199,7 +199,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Floors" style="--r:1.333"><button type="button" class="open" aria-label="View Hall with columns, downtown Vancouver full screen"><img src="portfolio/hall-vinyl-plank-floor-columns-vancouver.webp" width="960" height="720" loading="lazy" draggable="false" alt="Large hall with a wood-look floor and columns, Vancouver, BC" data-stage="Finished" class=on></button><figcaption>Hall with columns, downtown Vancouver</figcaption></figure>
       <figure class="frame" data-room="Floors" style="--r:1.333"><button type="button" class="open" aria-label="View Office kitchen floor, New Westminster full screen"><img src="portfolio/office-kitchen-grey-tile-look-floor-new-westminster.webp" width="1600" height="1200" loading="lazy" draggable="false" alt="Grey tile-look floor in an office kitchen area, New Westminster, BC" data-stage="During" class=on></button><figcaption>Office kitchen floor, New Westminster</figcaption></figure>
       <figure class="frame" data-room="Floors" style="--r:1.333"><button type="button" class="open" aria-label="View Epoxy flake floor full screen"><img src="portfolio/epoxy-flake-floor-from-stairs.webp" width="1400" height="1050" loading="lazy" draggable="false" alt="Glossy epoxy flake floor seen from the stairs, Lower Mainland, BC" data-stage="Finished" class=on></button><figcaption>Epoxy flake floor</figcaption></figure>
-      <div class="next"><p>Need a floor that can take it?</p><a class="btn big go" href="#estimate" data-space="Commercial">Plan my business space</a></div>
+      <div class="next"><p>Need a floor that can take it?</p><a class="btn big go" href="book?space=Commercial">Plan my business space</a></div>
     </div>
   </article>
   <article class="case" data-kind="Residential" aria-labelledby="case-home">
@@ -211,7 +211,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Living rooms" style="--r:0.801"><button type="button" class="open" aria-label="View TV wall full screen"><img src="portfolio/tv-feature-wall-3d-design.webp" width="1000" height="1249" loading="lazy" draggable="false" alt="3D design of a TV wall with wood slats and a floating cabinet" data-stage="3D design"><img src="portfolio/tv-feature-wall-wood-slats.webp" width="1000" height="1249" loading="lazy" draggable="false" alt="Finished TV wall with wood slats and a floating cabinet, Surrey, BC" data-stage="Finished" class=on></button><div class="stages" role="group" aria-label="Stage"><button type="button" data-stage="3D design" aria-pressed="false">3D design</button><button type="button" data-stage="Finished" aria-pressed="true">Finished</button></div><figcaption>TV wall</figcaption></figure>
       <figure class="frame" data-room="Bathrooms" style="--r:0.785"><button type="button" class="open" aria-label="View Bathroom full screen"><img src="portfolio/bathroom-renovation-tub-glass-screen.webp" width="1000" height="1274" loading="lazy" draggable="false" alt="Finished bathroom with a tub, glass screen, vanity and lit mirror, Surrey, BC" data-stage="Finished" class=on></button><figcaption>Bathroom</figcaption></figure>
       <figure class="frame" data-room="Stairs" style="--r:0.782"><button type="button" class="open" aria-label="View Staircase full screen"><img src="portfolio/wood-staircase-black-metal-railing.webp" width="1000" height="1278" loading="lazy" draggable="false" alt="Finished wood staircase with black metal balusters, seen from above, Surrey, BC" data-stage="Finished" class=on></button><figcaption>Staircase</figcaption></figure>
-      <div class="next"><p>Your home could be next.</p><a class="btn big go" href="#estimate" data-space="Residential">Plan my home</a></div>
+      <div class="next"><p>Your home could be next.</p><a class="btn big go" href="book?space=Residential">Plan my home</a></div>
     </div>
   </article>
   <article class="case" data-kind="Residential" aria-labelledby="case-hardwood">
@@ -227,7 +227,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Floors" style="--r:0.750"><button type="button" class="open" aria-label="View Flush floor vent, West Vancouver full screen"><img src="portfolio/flush-wood-floor-vent-west-vancouver.webp" width="975" height="1300" loading="lazy" draggable="false" alt="Wood floor vent set flush into a hardwood floor, West Vancouver, BC" data-stage="Finished" class=on></button><figcaption>Flush floor vent, West Vancouver</figcaption></figure>
       <figure class="frame" data-room="Floors" style="--r:1.333"><button type="button" class="open" aria-label="View Main floor, West Vancouver full screen"><img src="portfolio/hardwood-floor-main-floor-renovation-west-vancouver.webp" width="1600" height="1200" loading="lazy" draggable="false" alt="Warm hardwood floor across a main floor being renovated, West Vancouver, BC" data-stage="Finished" class=on></button><figcaption>Main floor, West Vancouver</figcaption></figure>
       <figure class="frame" data-room="Floors" style="--r:1.333"><button type="button" class="open" aria-label="View Raised dining area full screen"><img src="portfolio/hardwood-floor-raised-dining-area-lower-mainland-bc.webp" width="960" height="720" loading="lazy" draggable="false" alt="Light oak floor with a raised dining area, Lower Mainland, BC" data-stage="Finished" class=on></button><figcaption>Raised dining area</figcaption></figure>
-      <div class="next"><p>Thinking about hardwood?</p><a class="btn big go" href="#estimate" data-space="Residential">Plan my home</a></div>
+      <div class="next"><p>Thinking about hardwood?</p><a class="btn big go" href="book?space=Residential">Plan my home</a></div>
     </div>
   </article>
   <article class="case" data-kind="Residential" aria-labelledby="case-floors">
@@ -245,7 +245,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Kitchens" style="--r:1.333"><button type="button" class="open" aria-label="View Tile backsplash full screen"><img src="portfolio/white-tile-backsplash-corner-kitchen.webp" width="1600" height="1200" loading="lazy" draggable="false" alt="Corner kitchen with a white tile backsplash and black appliances, Lower Mainland, BC" data-stage="Finished" class=on></button><figcaption>Tile backsplash</figcaption></figure>
       <figure class="frame" data-room="Floors" style="--r:1.333"><button type="button" class="open" aria-label="View Penthouse hardwood, Burnaby full screen"><img src="portfolio/penthouse-hardwood-floor-burnaby.webp" width="1600" height="1200" loading="lazy" draggable="false" alt="Hardwood floor in a two-level penthouse with tall windows, Burnaby, BC" data-stage="Finished" class=on></button><figcaption>Penthouse hardwood, Burnaby</figcaption></figure>
       <figure class="frame" data-room="Floors" style="--r:1.778"><button type="button" class="open" aria-label="View Epoxy flake garage, Surrey full screen"><img src="portfolio/garage-epoxy-flake-floor-close-up.webp" width="1600" height="900" loading="lazy" draggable="false" alt="Close view of a glossy grey epoxy flake garage floor, Surrey, BC" data-stage="Finished" class=on></button><figcaption>Epoxy flake garage, Surrey</figcaption></figure>
-      <div class="next"><p>Which room is first?</p><a class="btn big go" href="#estimate" data-space="Residential">Plan my home</a></div>
+      <div class="next"><p>Which room is first?</p><a class="btn big go" href="book?space=Residential">Plan my home</a></div>
     </div>
   </article>
   <article class="case" data-kind="Residential" aria-labelledby="case-condos">
@@ -259,7 +259,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Floors" style="--r:1.294"><button type="button" class="open" aria-label="View Dark laminate, North Vancouver full screen"><img src="portfolio/dark-laminate-floor-condo-view-north-vancouver.webp" width="1536" height="1187" loading="lazy" draggable="false" alt="Dark laminate floor in a condo with a forest view, North Vancouver, BC" data-stage="Finished" class=on></button><figcaption>Dark laminate, North Vancouver</figcaption></figure>
       <figure class="frame" data-room="Kitchens" style="--r:1.082"><button type="button" class="open" aria-label="View Basement suite kitchen full screen"><img src="portfolio/wood-look-floor-basement-kitchen-lower-mainland-bc.webp" width="1407" height="1300" loading="lazy" draggable="false" alt="Wood-look floor in a basement kitchen, Lower Mainland, BC" data-stage="Finished" class=on></button><figcaption>Basement suite kitchen</figcaption></figure>
       <figure class="frame" data-room="Bathrooms" style="--r:0.750"><button type="button" class="open" aria-label="View Vinyl plank in a bathroom, Port Coquitlam full screen"><img src="portfolio/bathroom-vinyl-plank-floor-port-coquitlam.webp" width="975" height="1300" loading="lazy" draggable="false" alt="Bathroom with new wood-look vinyl plank floor, Port Coquitlam, BC" data-stage="Finished" class=on></button><figcaption>Vinyl plank in a bathroom, Port Coquitlam</figcaption></figure>
-      <div class="next"><p>Updating a condo or suite?</p><a class="btn big go" href="#estimate" data-space="Residential">Plan my home</a></div>
+      <div class="next"><p>Updating a condo or suite?</p><a class="btn big go" href="book?space=Residential">Plan my home</a></div>
     </div>
   </article>
   <article class="case" data-kind="Residential" aria-labelledby="case-prep">
@@ -271,7 +271,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Floors" style="--r:1.778"><button type="button" class="open" aria-label="View Membrane under tile full screen"><img src="portfolio/tile-installation-uncoupling-membrane.webp" width="960" height="540" loading="lazy" draggable="false" alt="Installer mixing mortar on an orange tile membrane, Lower Mainland, BC" data-stage="During" class=on></button><figcaption>Membrane under tile</figcaption></figure>
       <figure class="frame" data-room="Floors" style="--r:0.750"><button type="button" class="open" aria-label="View Subfloor preparation full screen"><img src="portfolio/subfloor-preparation-open-plan.webp" width="900" height="1200" loading="lazy" draggable="false" alt="Open-plan plywood floor prepared for hardwood, Lower Mainland, BC" data-stage="Before" class=on></button><figcaption>Subfloor preparation</figcaption></figure>
       <figure class="frame" data-room="Floors" style="--r:0.750"><button type="button" class="open" aria-label="View Large tile with levelling clips full screen"><img src="portfolio/large-floor-tile-levelling-clips.webp" width="900" height="1200" loading="lazy" draggable="false" alt="Large white floor tile being set with levelling clips, Lower Mainland, BC" data-stage="During" class=on></button><figcaption>Large tile with levelling clips</figcaption></figure>
-      <div class="next"><p>Want it done right underneath?</p><a class="btn big go" href="#estimate" data-space="Residential">Plan my home</a></div>
+      <div class="next"><p>Want it done right underneath?</p><a class="btn big go" href="book?space=Residential">Plan my home</a></div>
     </div>
   </article>
   <article class="case" data-kind="Residential" aria-labelledby="case-yard">
@@ -284,7 +284,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Outdoor" style="--r:1.333"><button type="button" class="open" aria-label="View Planting beds full screen"><img src="portfolio/garden-bed-planting-cedar-fence.webp" width="1600" height="1200" loading="lazy" draggable="false" alt="New planting bed with shrubs and flowers along a cedar fence beside a putting green, Surrey, BC" data-stage="Finished" class=on></button><figcaption>Planting beds</figcaption></figure>
       <figure class="frame" data-room="Outdoor" style="--r:1.333"><button type="button" class="open" aria-label="View Stepping stone path full screen"><img src="portfolio/stepping-stone-path-gravel-front-yard.webp" width="1600" height="1200" loading="lazy" draggable="false" alt="Curved front yard path with large concrete stepping stones set in gravel, Surrey, BC" data-stage="Finished" class=on></button><figcaption>Stepping stone path</figcaption></figure>
       <figure class="frame" data-room="Outdoor" style="--r:1.333"><button type="button" class="open" aria-label="View Front yard groundwork full screen"><img src="portfolio/front-yard-excavation-topsoil.webp" width="1600" height="1200" loading="lazy" draggable="false" alt="Excavator and dump trailer moving soil for a front yard, Surrey, BC" data-stage="Finished" class=on></button><figcaption>Front yard groundwork</figcaption></figure>
-      <div class="next"><p>Want to use your yard more?</p><a class="btn big go" href="#estimate" data-space="Residential">Plan my yard</a></div>
+      <div class="next"><p>Want to use your yard more?</p><a class="btn big go" href="book?space=Residential">Plan my yard</a></div>
     </div>
   </article>
   <article class="case" data-kind="Commercial" aria-labelledby="case-designs">
@@ -297,7 +297,7 @@ small.onchange=shut})(document)
       <figure class="frame" data-room="Stairs" style="--r:1.257"><button type="button" class="open" aria-label="View Exterior steel staircase full screen"><img src="portfolio/exterior-staircase-site-before.webp" width="490" height="379" loading="lazy" draggable="false" alt="Office courtyard with a pond and glass wall, before the new staircase" data-stage="Today"><img src="portfolio/exterior-steel-staircase-rendering.webp" width="739" height="588" loading="lazy" draggable="false" alt="Rendering of an exterior steel staircase against a white wall beside a pool" data-stage="Rendering" class=on></button><div class="stages" role="group" aria-label="Stage"><button type="button" data-stage="Today" aria-pressed="false">Today</button><button type="button" data-stage="Rendering" aria-pressed="true">Rendering</button></div><figcaption>Exterior steel staircase</figcaption></figure>
       <figure class="frame" data-room="Commercial spaces" style="--r:2.139"><button type="button" class="open" aria-label="View Treatment room layout full screen"><img src="portfolio/treatment-room-3d-layout-with-dimensions.webp" width="1600" height="748" loading="lazy" draggable="false" alt="3D layout of a room with five treatment tables, a front desk and seating" data-stage="3D model" class=on></button><figcaption>Treatment room layout</figcaption></figure>
       <figure class="frame" data-room="Stairs" style="--r:2.250"><button type="button" class="open" aria-label="View Staircase 3D model full screen"><img src="portfolio/staircase-3d-model-with-dimensions.webp" width="1600" height="711" loading="lazy" draggable="false" alt="3D model of a staircase and landing with dimensions" data-stage="3D model" class=on></button><figcaption>Staircase 3D model</figcaption></figure>
-      <div class="next"><p>Have an idea to test?</p><a class="btn big go" href="#estimate" data-space="Commercial">See it in 3D</a></div>
+      <div class="next"><p>Have an idea to test?</p><a class="btn big go" href="book?space=Commercial">See it in 3D</a></div>
     </div>
   </article>
 </section>
@@ -315,16 +315,16 @@ small.onchange=shut})(document)
     <svg id="leads" aria-hidden="true"></svg>
     <div class="steps" id="steps-1" data-for="1" role="region" aria-labelledby="steps-1-t">
       <h3 id="steps-1-t" tabindex="-1">Design and build: how we start</h3><button type="button" class="fold" aria-label="Close the steps"></button>
-      <ol><li><b>Tell us your idea</b><span>Call or send the form. A rough idea is enough.</span></li><li><b>Free visit and estimate</b><span>We see the space and talk through what you want.</span></li><li><b>Drawing</b><span>Get exact measurements, then draw the layout to scale.</span></li><li><b>3D design</b><span>Walk through the new space in 3D and choose materials before anything is built.</span></li><li><b>Permits</b><span>If your city needs one, we help with the paperwork.</span></li><li><b>Build</b><span>Framing, services, walls and finishes, run by one team.</span></li></ol><a class="btn go" href="#estimate">Start with step 1</a></div>
+      <ol><li><b>Tell us your idea</b><span>Call or send the form. A rough idea is enough.</span></li><li><b>Free visit and estimate</b><span>We see the space and talk through what you want.</span></li><li><b>Drawing</b><span>Get exact measurements, then draw the layout to scale.</span></li><li><b>3D design</b><span>Walk through the new space in 3D and choose materials before anything is built.</span></li><li><b>Permits</b><span>If your city needs one, we help with the paperwork.</span></li><li><b>Build</b><span>Framing, services, walls and finishes, run by one team.</span></li></ol><a class="btn go" href="book">Start with step 1</a></div>
     <div class="steps" id="steps-2" data-for="2" role="region" aria-labelledby="steps-2-t" hidden>
       <h3 id="steps-2-t" tabindex="-1">Renovation: how we start</h3><button type="button" class="fold" aria-label="Close the steps"></button>
-      <ol><li><b>Tell us your idea</b><span>Call or send the form. A rough idea is enough.</span></li><li><b>Free visit and estimate</b><span>We see the space and talk through what you want.</span></li><li><b>Drawing</b><span>Measure what is there and draw what changes.</span></li><li><b>3D design</b><span>See the whole renovation in 3D and settle the materials.</span></li><li><b>Permits</b><span>If your city needs one, we help with the paperwork.</span></li><li><b>Build</b><span>Demolition, disposal, construction and finishing, run by one team.</span></li></ol><a class="btn go" href="#estimate">Start with step 1</a></div>
+      <ol><li><b>Tell us your idea</b><span>Call or send the form. A rough idea is enough.</span></li><li><b>Free visit and estimate</b><span>We see the space and talk through what you want.</span></li><li><b>Drawing</b><span>Measure what is there and draw what changes.</span></li><li><b>3D design</b><span>See the whole renovation in 3D and settle the materials.</span></li><li><b>Permits</b><span>If your city needs one, we help with the paperwork.</span></li><li><b>Build</b><span>Demolition, disposal, construction and finishing, run by one team.</span></li></ol><a class="btn go" href="book">Start with step 1</a></div>
     <div class="steps" id="steps-3" data-for="3" role="region" aria-labelledby="steps-3-t" hidden>
       <h3 id="steps-3-t" tabindex="-1">Kitchen or bathroom: how we start</h3><button type="button" class="fold" aria-label="Close the steps"></button>
-      <ol><li><b>Tell us your idea</b><span>Call or send the form. A rough idea is enough.</span></li><li><b>Free visit and estimate</b><span>We see the space and talk through what you want.</span></li><li><b>Drawing</b><span>Draw where the cabinets, plumbing and appliances go.</span></li><li><b>3D design</b><span>See the room in 3D and pick cabinets, counters and tile.</span></li><li><b>Permits</b><span>If your city needs one, we help with the paperwork.</span></li><li><b>Build</b><span>Old room out, new room in, down to the last tile.</span></li></ol><a class="btn go" href="#estimate">Start with step 1</a></div>
+      <ol><li><b>Tell us your idea</b><span>Call or send the form. A rough idea is enough.</span></li><li><b>Free visit and estimate</b><span>We see the space and talk through what you want.</span></li><li><b>Drawing</b><span>Draw where the cabinets, plumbing and appliances go.</span></li><li><b>3D design</b><span>See the room in 3D and pick cabinets, counters and tile.</span></li><li><b>Permits</b><span>If your city needs one, we help with the paperwork.</span></li><li><b>Build</b><span>Old room out, new room in, down to the last tile.</span></li></ol><a class="btn go" href="book">Start with step 1</a></div>
     <div class="steps" id="steps-4" data-for="4" role="region" aria-labelledby="steps-4-t" hidden>
       <h3 id="steps-4-t" tabindex="-1">Floors and finishes: how we start</h3><button type="button" class="fold" aria-label="Close the steps"></button>
-      <ol><li><b>Tell us your idea</b><span>Call or send the form. A rough idea is enough.</span></li><li><b>Free visit and estimate</b><span>We see the space and talk through what you want.</span></li><li><b>Drawing</b><span>Measure the rooms, stairs or garage and plan the layout.</span></li><li><b>3D design</b><span>See the colours and materials together before you decide.</span></li><li><b>Permits</b><span>If your city needs one, we help with the paperwork.</span></li><li><b>Build</b><span>Level the base, then lay the floor and finish the edges.</span></li></ol><a class="btn go" href="#estimate">Start with step 1</a></div>
+      <ol><li><b>Tell us your idea</b><span>Call or send the form. A rough idea is enough.</span></li><li><b>Free visit and estimate</b><span>We see the space and talk through what you want.</span></li><li><b>Drawing</b><span>Measure the rooms, stairs or garage and plan the layout.</span></li><li><b>3D design</b><span>See the colours and materials together before you decide.</span></li><li><b>Permits</b><span>If your city needs one, we help with the paperwork.</span></li><li><b>Build</b><span>Level the base, then lay the floor and finish the edges.</span></li></ol><a class="btn go" href="book">Start with step 1</a></div>
     <article data-s="1"><h3><span class="num">1</span> Design and build</h3><p>One plan and one point of contact.</p>
       <ul><li><a href="services/design-build">Drawings and layout</a></li><li><a href="services/design-build">3D rendered design</a></li><li><a href="services/design-build">Permit help</a></li><li><a href="services/design-build">Construction</a></li></ul><button type="button" class="line how" data-open="1" hidden>See the steps</button></article>
     <article data-s="2"><h3><span class="num">2</span> Renovation</h3><p>A single floor or the whole home.</p>
@@ -339,7 +339,7 @@ small.onchange=shut})(document)
 
 <section id="start"><img src="img/materials.webp" srcset="img/materials-s.webp 1200w, img/materials.webp 2880w" sizes="100vw" width="1800" height="1012" loading="lazy" alt="">
   <div><h2>Got a space in mind? Let's draw it.</h2><p>Tell us about the room. We visit, we draw it, and you see it in 3D.</p>
-  <p class="cta"><a class="btn big go" href="#estimate">Start my design</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></p></div>
+  <p class="cta"><a class="btn big go" href="book">Start my design</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></p></div>
 </section>
 
 <section class="band ink" id="reviews">
@@ -429,22 +429,28 @@ small.onchange=shut})(document)
       <a class="line" href="https://www.google.com/maps/dir/?api=1&amp;destination=31053+Peardonville+Rd,+Abbotsford,+BC">Get directions</a>
     </div>
     <form id="quote">
-      <fieldset id="q-space"><legend>What kind of space?</legend>
-        <label><input type="radio" name="space" value="Residential" checked><span>Residential</span></label>
-        <label><input type="radio" name="space" value="Commercial"><span>Commercial</span></label></fieldset>
-      <label for="q-name">Full name</label><input id="q-name" maxlength="120" name="name" autocomplete="name" required>
-      <div class="two"><div><label for="q-phone">Phone</label><input id="q-phone" maxlength="40" name="phone" type="tel" autocomplete="tel" required></div>
-      <div><label for="q-email">Email</label><input id="q-email" maxlength="200" name="email" type="email" autocomplete="email" required></div></div>
-      <div class="two"><div><label for="q-service">What do you need?</label>
-        <select id="q-service" name="service"><option>Design and build</option><option>Full home renovation</option><option>Kitchen remodel</option><option>Bathroom remodel</option><option>Flooring</option><option>Floor levelling, polishing or epoxy</option><option>Metal fabrication</option><option>Mechanical services</option><option>Something else</option></select></div>
-      <div><label for="q-contact">Best way to reach you</label><select id="q-contact" name="contact"><option>Phone call</option><option>Email</option></select></div></div>
-      <label for="q-details">About the project</label><textarea id="q-details" maxlength="4000" name="details" rows="4" placeholder="Which rooms, what you want to change, your city"></textarea>
-      <div id="q-photos"><label for="q-files">Photos of the space (optional)</label>
-        <input id="q-files" type="file" accept="image/*" multiple aria-describedby="q-hint"><p id="q-hint">Up to 6. Only our team can see them.</p><ul hidden></ul></div>
+      <div class="parts">
+        <div class="part" role="group" aria-labelledby="q-p1"><p class="name" id="q-p1">Your project</p>
+          <fieldset id="q-space"><legend>What kind of space?</legend>
+            <label><input type="radio" name="space" value="Residential" checked><span>Residential</span></label>
+            <label><input type="radio" name="space" value="Commercial"><span>Commercial</span></label></fieldset>
+          <label for="q-service">What do you need?</label>
+          <select id="q-service" name="service"><option>Design and build</option><option>Full home renovation</option><option>Kitchen remodel</option><option>Bathroom remodel</option><option>Flooring</option><option>Floor levelling, polishing or epoxy</option><option>Metal fabrication</option><option>Mechanical services</option><option>Something else</option></select>
+          <label for="q-details">About the project</label><textarea id="q-details" maxlength="4000" name="details" rows="3" placeholder="Which rooms, what you want to change, your city"></textarea>
+          <div id="q-photos"><label for="q-files">Photos of the space (optional)</label>
+            <input id="q-files" type="file" accept="image/*" multiple aria-describedby="q-hint"><p id="q-hint">Up to 6. Only our team can see them.</p><ul hidden></ul></div>
+        </div>
+        <div class="part" role="group" aria-labelledby="q-p2"><p class="name" id="q-p2">How to reach you</p>
+          <label for="q-name">Full name</label><input id="q-name" maxlength="120" name="name" autocomplete="name" required>
+          <label for="q-phone">Phone</label><input id="q-phone" maxlength="40" name="phone" type="tel" autocomplete="tel" required>
+          <label for="q-email">Email</label><input id="q-email" maxlength="200" name="email" type="email" autocomplete="email" required>
+          <label for="q-contact">Best way to reach you</label><select id="q-contact" name="contact"><option>Phone call</option><option>Email</option></select>
+        </div>
+      </div>
       <div hidden><label for="q-website">Leave this empty</label><input id="q-website" name="website" tabindex="-1" autocomplete="off"></div>
-      <button class="btn big go">Get my free estimate</button>
-      <p id="sent" role="status"></p>
-      <p class="fine">We use your details to answer you and plan the work. <a href="privacy">Privacy</a></p>
+      <div class="send"><button class="btn big go">Get my free estimate</button>
+        <p class="fine">We use your details to answer you and plan the work. <a href="privacy">Privacy</a></p></div>
+      <p id="sent" role="status" tabindex="-1"></p>
     </form>
   </div>
 </section>
@@ -454,7 +460,7 @@ small.onchange=shut})(document)
     <p>We draw it, show it to you in 3D, then build it.</p>
     <ul class="social" aria-label="Our profiles"><li><a href="https://www.google.com/maps?cid=2953526309058410965">Google</a></li><li><a href="https://www.facebook.com/profile.php?id=61588266270369">Facebook</a></li><li><a href="https://www.instagram.com/sahigconstruction/">Instagram</a></li><li><a href="https://www.yelp.ca/biz/sahig-floors-and-more-abbotsford">Yelp</a></li></ul></div>
   <nav class="does" aria-labelledby="f-does"><h2 id="f-does">Services</h2><ul><li><a href="services/design-build">Design and build</a></li><li><a href="services/home-renovations">Home renovations</a></li><li><a href="services/kitchen-renovations">Kitchen renovations</a></li><li><a href="services/bathroom-renovations">Bathroom renovations</a></li><li><a href="services/commercial-renovations">Commercial renovations</a></li><li><a href="services/flooring">Flooring installation</a></li><li><a href="services/floor-levelling">Floor levelling and polishing</a></li><li><a href="services/epoxy-floors">Epoxy flake floors</a></li><li><a href="services/yards-and-landscaping">Yards and landscaping</a></li><li><a href="services/metal-fabrication">Metal fabrication</a></li><li><a href="services/mechanical-services">Mechanical services</a></li></ul></nav>
-  <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="#projects">Portfolio</a></li><li><a href="#reviews">Reviews</a></li><li><a href="blog">Guides</a></li><li><a href="about">About</a></li><li><a href="#estimate">Free estimate</a></li><li><a href="property-managers-realtors">Managers and realtors</a></li><li><a href="invite-to-bid">Builders: invite us to bid</a></li><li><a href="https://delivery.sahig.ca/">Delivery and moving</a></li></ul></nav>
+  <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="#projects">Portfolio</a></li><li><a href="#reviews">Reviews</a></li><li><a href="blog">Guides</a></li><li><a href="about">About</a></li><li><a href="book">Free estimate</a></li><li><a href="property-managers-realtors">Managers and realtors</a></li><li><a href="invite-to-bid">Builders: invite us to bid</a></li><li><a href="https://delivery.sahig.ca/">Delivery and moving</a></li></ul></nav>
   <div class="reach"><h2>Contact</h2>
     <ul><li><a class="call" href="tel:+17789567287">(778) 956-7287</a><a href="mailto:mark@sahig.ca">mark@sahig.ca</a></li><li><a class="call" href="tel:+17788376496">(778) 837-6496</a><a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a></li><li><a href="mailto:admin@sahig.ca">admin@sahig.ca</a></li></ul>
     <p>31053 Peardonville Rd<br>Abbotsford, BC V2T 6K7</p><p>Monday to Friday, 8:00 am to 5:00 pm</p>
@@ -466,7 +472,7 @@ small.onchange=shut})(document)
 <div id="keep" aria-hidden="true"><span>Keep scrolling</span><i></i><b></b></div>
 <dialog id="viewer" aria-label="Project photo"><img alt=""><div class="info"><p></p><div class="stages"></div></div>
   <button type="button" class="shut" aria-label="Close"></button><button type="button" class="turn" data-go="-1" aria-label="Previous photo"></button><button type="button" class="turn" data-go="1" aria-label="Next photo"></button></dialog>
-<div id="bar"><a href="tel:+17789567287">Call</a><a class="btn go" href="#estimate">Get my free estimate</a></div>
-<script type="module" src="app.js"></script>
+<div id="bar"><a href="tel:+17789567287">Call</a><a class="btn go" href="book">Get my free estimate</a></div>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

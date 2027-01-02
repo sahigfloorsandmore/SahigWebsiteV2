@@ -1,4 +1,4 @@
-"""Builds /blog, /about, /book, /property-managers-realtors, /invite-to-bid, /services, /areas, sitemap.xml and robots.txt as plain HTML.
+"""Builds /blog, /about, /book, /property-managers-realtors, /invite-to-bid, /invite-to-bid/form, /services, /areas, sitemap.xml and robots.txt as plain HTML.
 
 Run from anywhere:  python build/pages.py
 Text lives in build/articles/*.md, build/services.py and build/areas.py. No packages needed.
@@ -60,7 +60,7 @@ def img(depth, name, sizes="", lazy=True, cls="", alt=None):
 def inline(text, depth):
     text = e(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
-    return re.sub(r"\[([^\]]+)\]\((estimate|(?:services|blog|areas)/[\w-]+)\)", lambda m: f'<a href="{link(depth, "#estimate" if m[2] == "estimate" else m[2])}">{m[1]}</a>', text)
+    return re.sub(r"\[([^\]]+)\]\((estimate|(?:services|blog|areas)/[\w-]+)\)", lambda m: f'<a href="{link(depth, "book" if m[2] == "estimate" else m[2])}">{m[1]}</a>', text)
 
 
 def cities(depth):
@@ -131,12 +131,12 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
     url = f"{SITE}/{path}"
     data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
     picture = image if "." in image else f"portfolio/{image}.webp"
-    form = "#quote" if 'id="quote"' in body else u("#estimate")
+    form = "#quote" if 'id="quote"' in body else u("invite-to-bid/form" if path == "invite-to-bid" else "book")
     here = lambda p: ' aria-current="page"' if path == p else ""
     menu = "".join(f'<a href="{u("services/" + s["slug"])}"{here("services/" + s["slug"])}>{e(s["name"])}</a>' for s in SERVICES)
     services = "".join(f'<li><a href="{u("services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)
     invite = f"""<section class="ask"><img class="seal" src="{up}logo/sahig-warranty-insured-badge.svg" width="600" height="600" alt="Badge: up to 2 years installation warranty, insured, WorkSafeBC coverage" loading="lazy"><div><h2>What should we build?</h2><p>Tell us about the space. We can supply the materials and install them. The visit and the estimate are free.</p><p class="sure">Insured, with WorkSafeBC coverage and a warranty. <a href="{u("#covered")}">See what's covered</a></p></div>
-  <div class="cta"><a class="btn big go" href="{u("#estimate")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></section>
+  <div class="cta"><a class="btn big go" href="{u("book")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></section>
 """ if ask else ""
     doc = f"""<!DOCTYPE html>
 <html lang="en-CA">
@@ -161,8 +161,8 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="{up}style.css?v=5">
-<link rel="stylesheet" href="{up}pages.css?v=5">
+<link rel="stylesheet" href="{up}style.css?v=6">
+<link rel="stylesheet" href="{up}pages.css?v=6">
 <script type="application/ld+json">{data}</script>
 </head>
 <body class="page">
@@ -171,7 +171,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
   <a class="mark" href="{u()}" aria-label="{NAME}, home"><img src="{up}logo/sahig-wordmark-dark.svg?v=3" alt="" width="115" height="34"><span aria-hidden="true">Design<br>and Construction</span></a>
   <nav id="nav" aria-label="Main"><details class="drop"><summary>Services</summary><div>{menu}<a class="every" href="{u("services")}"{here("services")}>See all services</a></div></details><a href="{u("#projects")}">Portfolio</a><a href="{u("blog")}"{here("blog")}>Guides</a><a href="{u("about")}"{here("about")}>About</a></nav>
   <a class="tel" href="tel:+17789567287">(778) 956-7287</a>
-  <a class="btn go" href="{form}">{"Invite to bid" if path == "invite-to-bid" else "Free estimate"}</a>
+  <a class="btn go" href="{form}">{"Invite to bid" if path.startswith("invite-to-bid") else "Free estimate"}</a>
   <button type="button" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
 </header>
 {MENU_JS}
@@ -184,7 +184,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
     <p>We draw it, show it to you in 3D, then build it.</p>
     <ul class="social" aria-label="Our profiles"><li><a href="https://www.google.com/maps?cid=2953526309058410965">Google</a></li><li><a href="https://www.facebook.com/profile.php?id=61588266270369">Facebook</a></li><li><a href="https://www.instagram.com/sahigconstruction/">Instagram</a></li><li><a href="https://www.yelp.ca/biz/sahig-floors-and-more-abbotsford">Yelp</a></li></ul></div>
   <nav class="does" aria-labelledby="f-does"><h2 id="f-does">Services</h2><ul>{services}</ul></nav>
-  <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="{u("#projects")}">Portfolio</a></li><li><a href="{u("#reviews")}">Reviews</a></li><li><a href="{u("blog")}">Guides</a></li><li><a href="{u("about")}">About</a></li><li><a href="{u("#estimate")}">Free estimate</a></li><li><a href="{u("property-managers-realtors")}">Managers and realtors</a></li><li><a href="{u("invite-to-bid")}">Builders: invite us to bid</a></li><li><a href="https://delivery.sahig.ca/">Delivery and moving</a></li></ul></nav>
+  <nav aria-labelledby="f-more"><h2 id="f-more">Company</h2><ul><li><a href="{u("#projects")}">Portfolio</a></li><li><a href="{u("#reviews")}">Reviews</a></li><li><a href="{u("blog")}">Guides</a></li><li><a href="{u("about")}">About</a></li><li><a href="{u("book")}">Free estimate</a></li><li><a href="{u("property-managers-realtors")}">Managers and realtors</a></li><li><a href="{u("invite-to-bid")}">Builders: invite us to bid</a></li><li><a href="https://delivery.sahig.ca/">Delivery and moving</a></li></ul></nav>
   <div class="reach"><h2>Contact</h2>
     <ul><li><a class="call" href="tel:+17789567287">(778) 956-7287</a><a href="mailto:mark@sahig.ca">mark@sahig.ca</a></li><li><a class="call" href="tel:+17788376496">(778) 837-6496</a><a href="mailto:marvin@sahig.ca">marvin@sahig.ca</a></li><li><a href="mailto:admin@sahig.ca">admin@sahig.ca</a></li></ul>
     <p>31053 Peardonville Rd<br>Abbotsford, BC V2T 6K7</p><p>Monday to Friday, 8:00 am to 5:00 pm</p>
@@ -265,7 +265,7 @@ for s in SERVICES:
     places = "".join(f'<li><a href="{link(2, "areas/" + a["slug"])}">{e(a["name"])}</a></li>' for a in AREAS if s["slug"] in a["services"])
     review = f'<section class="band quote"><blockquote><p>{e(s["review"][0])}</p><footer>{e(s["review"][1])}, reviewing MCN, our company</footer></blockquote></section>' if "review" in s else ""
     extra = f'<a class="line" href="{s["link"][1]}">{e(s["link"][0])}</a>' if "link" in s else '<a class="line" href="tel:+17789567287">Call (778) 956-7287</a>'
-    body = f"""<section class="hero"><div>{nav}<h1>{e(s["h1"])}</h1><p>{e(s["lead"])}</p><div class="cta"><a class="btn big go" href="{link(2, "#estimate")}">Get my free estimate</a>{extra}</div></div>{img(2, s["photo"], lazy=False)}</section>
+    body = f"""<section class="hero"><div>{nav}<h1>{e(s["h1"])}</h1><p>{e(s["lead"])}</p><div class="cta"><a class="btn big go" href="{link(2, "book")}">Get my free estimate</a>{extra}</div></div>{img(2, s["photo"], lazy=False)}</section>
 <section class="band offer"><h2>What we do</h2><p class="lede">We can supply the materials and install them, on every project.</p><ul>{offer}</ul></section>
 {f'<section class="band shots"><h2>From our projects</h2><ul tabindex="0" aria-label="Project photos">{photos}</ul></section>' if photos else ""}
 <section class="band facts"><h2>{e(s["facts_title"])}</h2><dl>{facts}</dl></section>
@@ -293,7 +293,7 @@ for a in AREAS:
     does = "".join(f'<li><a href="{link(2, "services/" + x)}">{e(SERVICE[x]["name"])}</a></li>' for x in a["services"])
     guides = "".join(f'<li><a href="{link(2, "blog/" + g)}">{e(BY[g]["title"])}</a></li>' for g in a.get("guides", []))
     near = "".join(f'<li><a href="{link(2, "areas/" + o["slug"])}">{e(o["name"])}</a></li>' for o in AREAS if o is not a)
-    body = f"""<section class="hero"><div>{nav}<h1>{e(a["h1"])}</h1><p>{e(a["lead"])}</p><div class="cta"><a class="btn big go" href="{link(2, "#estimate")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></div>{img(2, a["photo"], lazy=False, alt=TILES[a["photo"]][2])}</section>
+    body = f"""<section class="hero"><div>{nav}<h1>{e(a["h1"])}</h1><p>{e(a["lead"])}</p><div class="cta"><a class="btn big go" href="{link(2, "book")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></div>{img(2, a["photo"], lazy=False, alt=TILES[a["photo"]][2])}</section>
 {jobs}{facts}<section class="band split asked"><div><h2>Questions about work in {e(a["name"])}</h2><dl>{faq}</dl></div><div>{f'<h2>Read more</h2><ul class="guides">{guides}</ul>' if guides else ""}<h2>What we do in {e(a["name"])}</h2><ul class="others">{does}</ul><h2>Our work in other cities</h2><ul class="others">{near}</ul>{who(2)}</div></section>"""
     page(path, a["title"], a["description"], body, [
         {"@type": "Service", "@id": f"{SITE}/{path}#service", "name": a["h1"], "description": a["description"], "url": f"{SITE}/{path}", "image": f'{SITE}/portfolio/{a["photo"]}.webp', "provider": {"@id": f"{SITE}/#business"},
@@ -302,7 +302,7 @@ for a in AREAS:
 # about
 nav, trail = crumbs(1, [("About", "about")])
 page("about", "About Sahig Design and Construction in Abbotsford, BC", "Sahig started with floors and now designs, renovates and builds homes and commercial spaces from Abbotsford, across Metro Vancouver and the Fraser Valley.",
-     f"""<section class="hero"><div>{nav}<h1>We started with floors. Now we build the whole room.</h1><p>The word Sahig literally means floor. From our base in Abbotsford, we now draw, design, renovate and build homes and commercial spaces across Metro Vancouver and the Fraser Valley.</p><div class="cta"><a class="btn big go" href="{link(1, "#estimate")}">Get my free estimate</a><a class="line" href="{link(1, "#projects")}">See our work</a></div></div>{img(1, "open-plan-kitchen-living-room-renovation", lazy=False)}</section>
+     f"""<section class="hero"><div>{nav}<h1>We started with floors. Now we build the whole room.</h1><p>The word Sahig literally means floor. From our base in Abbotsford, we now draw, design, renovate and build homes and commercial spaces across Metro Vancouver and the Fraser Valley.</p><div class="cta"><a class="btn big go" href="{link(1, "book")}">Get my free estimate</a><a class="line" href="{link(1, "#projects")}">See our work</a></div></div>{img(1, "open-plan-kitchen-living-room-renovation", lazy=False)}</section>
 <section class="band offer"><h2>What you can expect</h2><ul>
 <li><h3>Local roots</h3><p>You'll find us at 31053 Peardonville Rd in Abbotsford. We know the local styles and what our wet climate does to a building.</p></li>
 <li><h3>Exacting standards</h3><p>We don't settle for "good enough". Precision goes into every cut and every plank.</p></li>
@@ -315,11 +315,12 @@ page("about", "About Sahig Design and Construction in Abbotsford, BC", "Sahig st
 <section class="band split asked"><div><h2>Where we work</h2><p class="lede">{cities(1)}.</p><p>Choose a linked city to see photos of our work there.</p></div><div><h2>What we do</h2><ul class="others">{"".join(f'<li><a href="{link(1, "services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)}</ul>{who(1)}</div></section>""",
      [{"@type": "AboutPage", "@id": f"{SITE}/about#page", "url": f"{SITE}/about", "name": f"About {NAME}", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], "open-plan-kitchen-living-room-renovation")
 
-# book: the page to link from Google, Facebook and Instagram. The form is copied from index.html, so change it there.
+kind_date["book"] = "2027-01-02"
+# book: the page to link from Google, Facebook and Instagram. The form is copied from index.html, so change it there. Free estimate buttons everywhere open this page.
 nav, trail = crumbs(1, [("Free estimate", "book")])
 quote = re.search(r'<form id="quote">.*?</form>', (ROOT / "index.html").read_text(encoding="utf-8"), re.S)[0].replace('href="privacy"', f'href="{link(1, "privacy")}"')
 page("book", "Book a Free Visit and Estimate in Abbotsford | Sahig", "Book a free visit and estimate for your renovation, kitchen, bathroom, floors or business space. Send a few details and photos, or call (778) 956-7287.",
-     f"""<section class="book band">
+     f"""<section class="book now band">
 <div class="bookhead">{nav}<h1>Book your free visit and estimate</h1><p class="lede">Send a few details. We'll contact you to set a day and time.</p></div>
 {quote}
 <div class="after"><h2>What happens next</h2>
@@ -327,7 +328,7 @@ page("book", "Book a Free Visit and Estimate in Abbotsford | Sahig", "Book a fre
 <p class="sure">Insured, with WorkSafeBC coverage and a warranty. <a href="{link(1, "#covered")}">See what's covered</a></p>
 <p>Rather talk? Call <a href="tel:+17789567287">(778) 956-7287</a>, Monday to Friday, 8:00 am to 5:00 pm.</p></div>
 </section>
-<script type="module" src="../quote.js"></script>""",
+<script type="module" src="../quote.js?v=3"></script>""",
      [{"@type": "ContactPage", "@id": f"{SITE}/book#page", "url": f"{SITE}/book", "name": "Book a free visit and estimate", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], "brand/sizes/link-preview-1200x630.png?v=2", ask=False)
 
 # property managers and realtors: the page our introduction emails link to. Same form as /book.
@@ -372,7 +373,7 @@ page(path, title, description,
 <ol><li><b>Send the address and photos</b><span>Use the form, or call us.</span></li><li><b>We visit</b><span>We look at the space and talk through what you need.</span></li><li><b>You get an estimate</b><span>The visit and the estimate are free.</span></li><li><b>You approve it</b><span>Nothing starts before you say yes.</span></li><li><b>We do the work</b><span>One team, from start to finish.</span></li></ol>
 <p>Rather talk? Call <a href="tel:+17789567287">(778) 956-7287</a>, Monday to Friday, 8:00 am to 5:00 pm, or email <a href="mailto:mark@sahig.ca">mark@sahig.ca</a>.</p></div>
 </section>
-<script type="module" src="../quote.js"></script>""",
+<script type="module" src="../quote.js?v=3"></script>""",
      [{"@type": "Service", "@id": f"{SITE}/{path}#service", "name": "Floors and renovations for property managers and realtors", "description": description, "url": f"{SITE}/{path}", "image": f"{SITE}/portfolio/{photo}.webp", "provider": {"@id": f"{SITE}/#business"},
        "serviceType": [SERVICE[x]["name"] for x in PRO_SERVICES], "areaServed": CITIES, "audience": [{"@type": "Audience", "audienceType": x} for x in ("Property managers", "Strata managers", "Landlords", "Realtors")]}, trail, BUSINESS], photo, ask=False)
 
@@ -395,37 +396,45 @@ BID_OFFER = [
 title = "Subcontractor for Builders and General Contractors | Sahig"
 description = "Supply and installation of floors, tile, kitchens, bathrooms and interiors for builders and general contractors, from Vancouver to Chilliwack. Invite us to bid."
 photo = "modern-kitchen-open-plan-stairs-north-vancouver"
-photo_field = re.search(r'<div id="q-photos">.*?</div>', quote, re.S)[0].replace("Photos of the space (optional)", "Photos or pictures of the drawings (optional)")
+photo_field = re.search(r'<div id="q-photos">.*?</div>', quote, re.S)[0].replace("Photos of the space (optional)", "Photos or drawing pictures (optional)")
 trap = re.search(r'<div hidden><label for="q-website">.*?</div>', quote, re.S)[0]
-fine = re.search(r'<p class="fine">.*?</p>', quote, re.S)[0]
-assert "pictures of the drawings" in photo_field
+fine = re.search(r'<p class="fine">.*?</p>', quote, re.S)[0].replace(f'href="{link(1, "privacy")}"', f'href="{link(2, "privacy")}"')
+assert link(2, "privacy") in fine
+assert "drawing pictures" in photo_field
 checks = "".join(f'<label><input type="checkbox" name="work" value="{e(w)}"><span>{e(w)}</span></label>' for w in BID_WORK)
 bid_form = f"""<form id="quote" class="bid" data-thanks="Thank you. We have your invitation and will contact you about it.">
       <input type="hidden" name="business" value="bid">
-      <h3>You</h3>
-      <label for="q-company">Company</label><input id="q-company" maxlength="120" name="company" autocomplete="organization" required>
-      <label for="q-name">Your name</label><input id="q-name" maxlength="120" name="name" autocomplete="name" required>
-      <div class="two"><div><label for="q-phone">Phone</label><input id="q-phone" maxlength="40" name="phone" type="tel" autocomplete="tel" required></div>
-      <div><label for="q-email">Email</label><input id="q-email" maxlength="200" name="email" type="email" autocomplete="email" required></div></div>
-      <label for="q-contact">Best way to reach you</label><select id="q-contact" name="contact"><option>Email</option><option>Phone call</option></select>
-      <h3>The project</h3>
-      <label for="q-project">Project name and address</label><input id="q-project" maxlength="200" name="project" required>
-      <label for="q-kind">Kind of project</label><select id="q-kind" name="kind"><option>New house or duplex</option><option>Townhouses or condos</option><option>New commercial building</option><option>Commercial fit-out</option><option>Renovation</option><option>Something else</option></select>
-      <fieldset><legend>What should we price?</legend>{checks}</fieldset>
-      <label for="q-supply">Supply or install?</label><select id="q-supply" name="supply"><option>Supply and install</option><option>Install only</option><option>Price both ways</option></select>
-      <div class="two"><div><label for="q-due">Bids due (if set)</label><input id="q-due" name="due" type="date"></div>
-      <div><label for="q-start">Our work starts (if known)</label><input id="q-start" maxlength="80" name="start" placeholder="Month or date"></div></div>
-      <label for="q-drawings">Link to drawings and specifications (optional)</label><input id="q-drawings" maxlength="500" name="drawings" inputmode="url" autocapitalize="none" spellcheck="false" aria-describedby="q-drawings-hint"><p class="help" id="q-drawings-hint">Dropbox, Google Drive or your bid site. No link? Email the files to <a href="mailto:admin@sahig.ca">admin@sahig.ca</a>.</p>
-      <label for="q-details">Anything else</label><textarea id="q-details" maxlength="4000" name="details" rows="4" placeholder="Site walk date, bid form to use, materials you want"></textarea>
-      {photo_field}
+      <div class="parts">
+        <div class="part" role="group" aria-labelledby="q-p1"><p class="name" id="q-p1">You</p>
+          <label for="q-company">Company</label><input id="q-company" maxlength="120" name="company" autocomplete="organization" required>
+          <label for="q-name">Your name</label><input id="q-name" maxlength="120" name="name" autocomplete="name" required>
+          <label for="q-phone">Phone</label><input id="q-phone" maxlength="40" name="phone" type="tel" autocomplete="tel" required>
+          <label for="q-email">Email</label><input id="q-email" maxlength="200" name="email" type="email" autocomplete="email" required>
+          <label for="q-contact">Best way to reach you</label><select id="q-contact" name="contact"><option>Email</option><option>Phone call</option></select>
+        </div>
+        <div class="part" role="group" aria-labelledby="q-p2"><p class="name" id="q-p2">The project</p>
+          <label for="q-project">Project name and address</label><input id="q-project" maxlength="200" name="project" required>
+          <label for="q-kind">Kind of project</label><select id="q-kind" name="kind"><option>New house or duplex</option><option>Townhouses or condos</option><option>New commercial building</option><option>Commercial fit-out</option><option>Renovation</option><option>Something else</option></select>
+          <div class="two"><div><label for="q-due">Bids due, if set</label><input id="q-due" name="due" type="date"></div>
+          <div><label for="q-start">Work starts</label><input id="q-start" maxlength="80" name="start" placeholder="If known"></div></div>
+          <label for="q-drawings">Link to drawings (optional)</label><input id="q-drawings" maxlength="500" name="drawings" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="Dropbox, Google Drive or bid site" aria-describedby="q-drawings-hint"><p class="help" id="q-drawings-hint">No link? Email files to <a href="mailto:admin@sahig.ca">admin@sahig.ca</a>.</p>
+          {photo_field}
+        </div>
+        <div class="part" role="group" aria-labelledby="q-p3"><p class="name" id="q-p3">The work</p>
+          <fieldset><legend>What should we price? Tick all that apply.</legend>{checks}</fieldset>
+          <div class="row"><label for="q-supply">Supply or install?</label><select id="q-supply" name="supply"><option>Supply and install</option><option>Install only</option><option>Price both ways</option></select></div>
+          <label for="q-details">Anything else (optional)</label><textarea id="q-details" maxlength="4000" name="details" rows="2" placeholder="Site walk date, bid form to use, materials you want"></textarea>
+        </div>
+      </div>
       {trap}
-      <button class="btn big go">Send the invitation</button>
-      <p id="sent" role="status"></p>
-      {fine}
+      <div class="send"><button class="btn big go">Send the invitation</button>
+        {fine}</div>
+      <p id="sent" role="status" tabindex="-1"></p>
     </form>"""
+bid_page = link(1, "invite-to-bid/form")
 offers = "".join(f'<li><h3>{e(t)}</h3><p>{e(d)}{f""" <a href="{link(1, "services/" + s)}">See this work</a>""" if s else ""}</p></li>' for t, d, s in BID_OFFER)
 page(path, title, description,
-     f"""<section class="hero"><div>{nav}<h1>Builders and general contractors, invite us to bid</h1><p>We supply and install, or install what you supply. Send us your drawings for one trade or the whole interior, from Vancouver to Chilliwack.</p><div class="cta"><a class="btn big go" href="#quote">Invite us to bid</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></div>{img(1, photo, lazy=False, alt=TILES[photo][2])}</section>
+     f"""<section class="hero"><div>{nav}<h1>Builders and general contractors, invite us to bid</h1><p>We supply and install, or install what you supply. Send us your drawings for one trade or the whole interior, from Vancouver to Chilliwack.</p><div class="cta"><a class="btn big go" href="{bid_page}">Invite us to bid</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></div>{img(1, photo, lazy=False, alt=TILES[photo][2])}</section>
 <section class="band offer"><h2>What we can do as your subcontractor</h2><ul>{offers}</ul></section>
 """
      + job("A new home, all the interiors", [
@@ -435,17 +444,26 @@ page(path, title, description,
          "We have worked on halls, offices, gyms and lounges, and on a hospital floor in Vancouver. You can hire us to supply and install the floors, or for a [commercial renovation](services/commercial-renovations)."],
          [("commercial-wood-plank-floor-large-hall", "Light oak plank, large hall, Vancouver"), ("hospital-floor-vancouver", "Hospital floor, Vancouver"), ("open-office-carpet-tile-installation", "Carpet tile, New Westminster")])
      + f"""<section class="band facts"><h2>For your files</h2><dl><div><dt>Insured</dt><dd>When you hire us, you hire an insured company.</dd></div><div><dt>WorkSafeBC coverage</dt><dd>We have WorkSafeBC coverage for our workers.</dd></div><div><dt>Up to 2 years of warranty</dt><dd>On our installation. Terms and conditions apply when the materials aren't from us or our partner supplier. The manufacturer's warranty is separate, and the exact warranty is written in the contract.</dd></div></dl><p class="papers">Do you need proof of insurance or WorkSafeBC coverage with the bid? Ask for it in the form.</p></section>
-<section class="book band">
-<div class="bookhead"><h2>Invite us to bid</h2><p class="lede">Tell us about the project and when bids are due. Send the drawings if you have them.</p></div>
+<section class="ask"><div><h2>Ready for our price?</h2><p>Tell us about the project and when bids are due. Add a link to the drawings if you have one.</p></div>
+  <div class="cta"><a class="btn big go" href="{bid_page}">Invite us to bid</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></section>
+<section class="band split asked"><div><h2>Where we work</h2><p class="lede">{cities(1)}.</p><p>Choose a linked city to see photos of our work there.</p></div><div><h2>What we do</h2><ul class="others">{"".join(f'<li><a href="{link(1, "services/" + x)}">{e(SERVICE[x]["name"])}</a></li>' for x in BID_SERVICES)}</ul>{who(1, path)}</div></section>
+""",
+     [{"@type": "Service", "@id": f"{SITE}/{path}#service", "name": "Supply and installation of floors and interiors for builders and general contractors", "description": description, "url": f"{SITE}/{path}", "image": f"{SITE}/portfolio/{photo}.webp", "provider": {"@id": f"{SITE}/#business"},
+       "serviceType": [SERVICE[x]["name"] for x in BID_SERVICES], "areaServed": CITIES, "audience": [{"@type": "BusinessAudience", "audienceType": x} for x in ("General contractors", "Home builders", "Developers")]}, trail, BUSINESS], photo, ask=False)
+
+# the bid form on its own page, so an Invite to bid button opens the form itself
+nav, trail = crumbs(2, [("Builders and general contractors", path), ("Invite us to bid", path + "/form")])
+kind_date[path + "/form"] = "2027-01-02"
+page(path + "/form", "Invite Us to Bid: Send Your Project | Sahig", "Send Sahig a bid invitation for floors, tile, kitchens, bathrooms or full interiors, from Vancouver to Chilliwack. Add the due date and a link to your drawings.",
+     f"""<section class="book now wide band">
+<div class="bookhead">{nav}<h1>Invite us to bid</h1><p class="lede">Tell us about the project and when bids are due.</p></div>
 {bid_form}
 <div class="after"><h2>What happens next</h2>
 <ol><li><b>We look at the project</b><span>Your drawings, the scope and the due date.</span></li><li><b>We contact you</b><span>With our questions, or to arrange a look at the site.</span></li><li><b>You get our bid</b><span>If the project is a fit, we send you our price.</span></li></ol>
-<p>Rather talk? Call <a href="tel:+17789567287">(778) 956-7287</a>, Monday to Friday, 8:00 am to 5:00 pm, or email <a href="mailto:mark@sahig.ca">mark@sahig.ca</a>.</p></div>
+<p>Rather talk? Call <a href="tel:+17789567287">(778) 956-7287</a>, Monday to Friday, 8:00 am to 5:00 pm, or email <a href="mailto:mark@sahig.ca">mark@sahig.ca</a>. <a href="{link(2, path)}">See our work for builders</a></p></div>
 </section>
-<section class="band split asked"><div><h2>Where we work</h2><p class="lede">{cities(1)}.</p><p>Choose a linked city to see photos of our work there.</p></div><div><h2>What we do</h2><ul class="others">{"".join(f'<li><a href="{link(1, "services/" + x)}">{e(SERVICE[x]["name"])}</a></li>' for x in BID_SERVICES)}</ul>{who(1, path)}</div></section>
-<script type="module" src="../quote.js?v=2"></script>""",
-     [{"@type": "Service", "@id": f"{SITE}/{path}#service", "name": "Supply and installation of floors and interiors for builders and general contractors", "description": description, "url": f"{SITE}/{path}", "image": f"{SITE}/portfolio/{photo}.webp", "provider": {"@id": f"{SITE}/#business"},
-       "serviceType": [SERVICE[x]["name"] for x in BID_SERVICES], "areaServed": CITIES, "audience": [{"@type": "BusinessAudience", "audienceType": x} for x in ("General contractors", "Home builders", "Developers")]}, trail, BUSINESS], photo, ask=False)
+<script type="module" src="../../quote.js?v=3"></script>""",
+     [{"@type": "ContactPage", "@id": f"{SITE}/{path}/form#page", "url": f"{SITE}/{path}/form", "name": "Invite us to bid", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], photo, ask=False)
 
 # privacy: say only what the site and lead center really do (lib/app.js, lib/leads.js)
 nav, trail = crumbs(1, [("Privacy", "privacy")])
