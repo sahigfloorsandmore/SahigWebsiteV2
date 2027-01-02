@@ -57,7 +57,7 @@ wipe.addEventListener('keydown', e => { const d = { ArrowLeft: -4, ArrowDown: -4
 // Sections rise as they arrive, the photo band drifts, and phones get a call bar between the hero and the form.
 if (!reduced) {
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.add('rose'); e.target.classList.remove('rise', 'wait'); } }), { threshold: .12 });
-  document.querySelectorAll('#spaces article>div,#projects .head h2,.about,#start>div,#areas h2,#quote,.split>div').forEach(e => { e.classList.add('rise'); seen.observe(e); });
+  document.querySelectorAll('#projects .head h2,.about,#start>div,#areas h2,#quote,.split>div').forEach(e => { e.classList.add('rise'); seen.observe(e); });
   $('#map').classList.add('wait'); seen.observe($('#map'));
   const band = $('#start');
   addEventListener('scroll', () => { const b = band.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) band.style.setProperty('--drift', (b.top + b.height / 2 - innerHeight / 2) * -.07 + 'px'); }, { passive: true });
