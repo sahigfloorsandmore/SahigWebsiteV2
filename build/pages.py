@@ -127,7 +127,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
     here = lambda p: ' aria-current="page"' if path == p else ""
     menu = "".join(f'<a href="{u("services/" + s["slug"])}"{here("services/" + s["slug"])}>{e(s["name"])}</a>' for s in SERVICES)
     services = "".join(f'<li><a href="{u("services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)
-    invite = f"""<section class="ask"><div><h2>What should we build?</h2><p>Tell us about the space. The visit and the estimate are free.</p><p class="sure">Insured, with WorkSafeBC coverage and a warranty. <a href="{u("#covered")}">See what's covered</a></p></div>
+    invite = f"""<section class="ask"><img class="seal" src="{up}logo/sahig-warranty-insured-badge.svg" width="600" height="600" alt="Badge: up to 2 years installation warranty, insured, WorkSafeBC coverage" loading="lazy"><div><h2>What should we build?</h2><p>Tell us about the space. The visit and the estimate are free.</p><p class="sure">Insured, with WorkSafeBC coverage and a warranty. <a href="{u("#covered")}">See what's covered</a></p></div>
   <div class="cta"><a class="btn big go" href="{u("#estimate")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></section>
 """ if ask else ""
     doc = f"""<!DOCTYPE html>
@@ -153,8 +153,8 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="{up}style.css">
-<link rel="stylesheet" href="{up}pages.css?v=3">
+<link rel="stylesheet" href="{up}style.css?v=2">
+<link rel="stylesheet" href="{up}pages.css?v=4">
 <script type="application/ld+json">{data}</script>
 </head>
 <body class="page">

@@ -312,7 +312,7 @@ header .mark span{font-size:12.5px;line-height:1.25;font-weight:500;letter-spaci
 
 /* insurance, WorkSafeBC coverage and warranty */
 .say p.sure,.ask p.sure{margin-top:22px;max-width:44ch;text-wrap:balance;font-size:16px;line-height:1.4;color:#d8d4c8}
-#covered{background:#f4f2ec}#covered ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px clamp(28px,4vw,64px);margin-top:clamp(32px,4vw,52px)}
-#covered li{border-top:2px solid var(--gold);padding-top:20px}#covered h3{font-size:clamp(23px,2vw,30px);line-height:1.12;letter-spacing:-.035em}#covered p{margin-top:12px;max-width:36ch;color:#4a4840}
-@media(max-width:860px){#covered ul{grid-template-columns:minmax(0,1fr);gap:28px}.say p.sure{margin-top:14px}}
+#covered{display:grid;grid-template-columns:clamp(260px,30vw,420px) minmax(0,1fr);gap:40px clamp(36px,6vw,96px);align-items:center;background:#f4f2ec}#covered .seal{width:100%;height:auto}#covered ul{display:grid;gap:24px;margin-top:clamp(28px,3vw,40px)}
+#covered li{border-top:2px solid var(--gold);padding-top:20px}#covered h3{font-size:clamp(23px,2vw,30px);line-height:1.12;letter-spacing:-.035em}#covered p{margin-top:10px;max-width:62ch;color:#4a4840}
+@media(max-width:860px){#covered{grid-template-columns:minmax(0,1fr)}#covered .seal{width:min(100%,300px);margin-inline:auto}.say p.sure{margin-top:14px}}
 .say p.sure a,.ask p.sure a{display:inline-block;color:#fff;pointer-events:auto}
