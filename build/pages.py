@@ -1,25 +1,31 @@
-"""Builds /blog, /about, /book, /services, sitemap.xml and robots.txt as plain HTML.
+"""Builds /blog, /about, /book, /services, /areas, sitemap.xml and robots.txt as plain HTML.
 
 Run from anywhere:  python build/pages.py
-Text lives in build/articles/*.md and build/services.py. No packages needed.
+Text lives in build/articles/*.md, build/services.py and build/areas.py. No packages needed.
 Add --preview FOLDER to write a copy whose links end in index.html.
 """
 import html, json, re, sys
 from datetime import date
 from pathlib import Path
+from areas import AREAS
 from services import SERVICES, STEPS
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://sahig.ca"
 PREVIEW = Path(sys.argv[sys.argv.index("--preview") + 1]) if "--preview" in sys.argv else None
 OUT = PREVIEW or ROOT
-UPDATED = "2026-12-31"  # change when the About or service text changes
+UPDATED = "2027-01-01"  # change when the About or service text changes
 NAME = "Sahig Design and Construction"
 CITIES = ["Vancouver", "Burnaby", "Surrey", "White Rock", "Richmond", "Delta", "North Vancouver", "West Vancouver", "Coquitlam", "Port Coquitlam", "Port Moody", "New Westminster", "Langley", "Abbotsford", "Maple Ridge", "Pitt Meadows", "Mission", "Chilliwack"]
 e = html.escape
 ALTS = json.loads((Path(__file__).parent / "photos.json").read_text(encoding="utf-8"))
 SIZE = {k: v[1:] for k, v in ALTS.items()}
 ALT = {k: v[0] for k, v in ALTS.items()}
+# City pages describe each photo in the same words as the homepage portfolio.
+TILES = {n: (int(w), int(h), html.unescape(a)) for n, w, h, a in re.findall(r'src="portfolio/([\w-]+)\.webp" width="(\d+)" height="(\d+)"[^>]*? alt="([^"]*)"', (ROOT / "index.html").read_text(encoding="utf-8"))}
+for n, (w, h, a) in TILES.items():
+    SIZE.setdefault(n, [w, h])
+    ALT.setdefault(n, a)
 
 # Opens and closes the top menu. The homepage carries the same script.
 MENU_JS = """<script>
@@ -45,16 +51,23 @@ def link(depth, path=""):
     return (up + page or "./") + (f"#{frag}" if frag else "")
 
 
-def img(depth, name, sizes="", lazy=True, cls=""):
+def img(depth, name, sizes="", lazy=True, cls="", alt=None):
     w, h = SIZE[name]
-    return (f'<img src="{"../" * depth}portfolio/{name}.webp" width="{w}" height="{h}" alt="{e(ALT[name])}"'
+    return (f'<img src="{"../" * depth}portfolio/{name}.webp" width="{w}" height="{h}" alt="{e(alt or ALT[name])}"'
             + (f' class="{cls}"' if cls else "") + (' loading="lazy"' if lazy else ' fetchpriority="high"') + ">")
 
 
 def inline(text, depth):
     text = e(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
-    return re.sub(r"\[(.+?)\]\(estimate\)", lambda m: f'<a href="{link(depth, "#estimate")}">{m[1]}</a>', text)
+    return re.sub(r"\[([^\]]+)\]\((estimate|(?:services|blog|areas)/[\w-]+)\)", lambda m: f'<a href="{link(depth, "#estimate" if m[2] == "estimate" else m[2])}">{m[1]}</a>', text)
+
+
+def cities(depth):
+    """The cities we serve, linked where there is a page."""
+    pages = {a["name"]: a["slug"] for a in AREAS}
+    names = [f'<a href="{link(depth, "areas/" + pages[c])}">{c}</a>' if c in pages else c for c in CITIES]
+    return ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def slugify(t):
@@ -141,7 +154,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&amp;display=swap">
 <link rel="stylesheet" href="{up}style.css">
-<link rel="stylesheet" href="{up}pages.css">
+<link rel="stylesheet" href="{up}pages.css?v=2">
 <script type="application/ld+json">{data}</script>
 </head>
 <body class="page">
@@ -241,6 +254,7 @@ for s in SERVICES:
     faq = "".join(f"<dt>{e(q)}</dt><dd>{e(x)}</dd>" for q, x in s["faq"])
     guides = "".join(f'<li><a href="{link(2, "blog/" + g)}">{e(BY[g]["title"])}</a></li>' for g in s["guides"])
     others = "".join(f'<li><a href="{link(2, "services/" + o["slug"])}">{e(o["name"])}</a></li>' for o in SERVICES if o is not s)
+    places = "".join(f'<li><a href="{link(2, "areas/" + a["slug"])}">{e(a["name"])}</a></li>' for a in AREAS if s["slug"] in a["services"])
     review = f'<section class="band quote"><blockquote><p>{e(s["review"][0])}</p><footer>{e(s["review"][1])}, reviewing MCN, our company</footer></blockquote></section>' if "review" in s else ""
     extra = f'<a class="line" href="{s["link"][1]}">{e(s["link"][0])}</a>' if "link" in s else '<a class="line" href="tel:+17789567287">Call (778) 956-7287</a>'
     body = f"""<section class="hero"><div>{nav}<h1>{e(s["h1"])}</h1><p>{e(s["lead"])}</p><div class="cta"><a class="btn big go" href="{link(2, "#estimate")}">Get my free estimate</a>{extra}</div></div>{img(2, s["photo"], lazy=False)}</section>
@@ -249,7 +263,7 @@ for s in SERVICES:
 <section class="band facts"><h2>{e(s["facts_title"])}</h2><dl>{facts}</dl></section>
 {review}
 <section class="band runs"><h2>How your project runs</h2><ol>{steps}</ol></section>
-<section class="band split asked"><div><h2>Questions people ask</h2><dl>{faq}</dl></div><div>{f'<h2>Read more</h2><ul class="guides">{guides}</ul>' if guides else ""}<h2>Other services</h2><ul class="others">{others}</ul></div></section>"""
+<section class="band split asked"><div><h2>Questions people ask</h2><dl>{faq}</dl></div><div>{f'<h2>Read more</h2><ul class="guides">{guides}</ul>' if guides else ""}<h2>Other services</h2><ul class="others">{others}</ul>{f'<h2>See this work by city</h2><ul class="others">{places}</ul>' if places else ""}</div></section>"""
     page(path, s["title"], s["description"], body, [
         {"@type": "Service", "@id": f"{SITE}/{path}#service", "name": s["name"], "description": s["description"], "url": f"{SITE}/{path}", "image": f'{SITE}/portfolio/{s["photo"]}.webp', "provider": {"@id": f"{SITE}/#business"}, "areaServed": CITIES}, trail, BUSINESS], s["photo"])
 
@@ -257,6 +271,25 @@ nav, trail = crumbs(1, [("Services", "services")])
 cards = "".join(f'<li><a href="{link(1, "services/" + s["slug"])}">{img(1, s["photo"])}<h2>{e(s["name"])}</h2></a><p>{e(s["lead"])}</p></li>' for s in SERVICES)
 page("services", "Renovation, Kitchen, Bathroom and Flooring Services | Sahig", "Design-build, home and commercial renovations, kitchens, bathrooms, floors, yards and metal work by one team in Metro Vancouver and the Fraser Valley.",
      f'<div class="title band">{nav}<h1>Our services</h1><p class="lede">Residential and commercial, from the first drawing to the finished floor.</p></div><section class="band list"><ul class="cards">{cards}</ul></section>', [trail, BUSINESS])
+
+# cities: only those with photos of real work there
+for a in AREAS:
+    path = "areas/" + a["slug"]
+    nav, trail = crumbs(2, [("Where we work", "#areas"), (a["name"], path)])
+    jobs = ""
+    for title, text, photos in a["jobs"]:
+        shots = "".join(f'<li style="--r:{TILES[n][0] / TILES[n][1]:.3f}"><figure>{img(2, n, alt=TILES[n][2])}<figcaption>{e(c)}</figcaption></figure></li>' for n, c in photos)
+        jobs += f'<section class="band job{" one" if len(photos) == 1 else ""}"><div><h2>{e(title)}</h2><div class="words">{"".join(f"<p>{inline(x, 2)}</p>" for x in text)}</div></div><ul>{shots}</ul></section>\n'
+    facts = f'<section class="band facts"><h2>{e(a["facts_title"])}</h2><dl>{"".join(f"<div><dt>{e(t)}</dt><dd>{e(d)}</dd></div>" for t, d in a["facts"])}</dl></section>\n' if "facts" in a else ""
+    faq = "".join(f"<dt>{e(q)}</dt><dd>{inline(x, 2)}</dd>" for q, x in a["faq"])
+    does = "".join(f'<li><a href="{link(2, "services/" + x)}">{e(SERVICE[x]["name"])}</a></li>' for x in a["services"])
+    guides = "".join(f'<li><a href="{link(2, "blog/" + g)}">{e(BY[g]["title"])}</a></li>' for g in a.get("guides", []))
+    near = "".join(f'<li><a href="{link(2, "areas/" + o["slug"])}">{e(o["name"])}</a></li>' for o in AREAS if o is not a)
+    body = f"""<section class="hero"><div>{nav}<h1>{e(a["h1"])}</h1><p>{e(a["lead"])}</p><div class="cta"><a class="btn big go" href="{link(2, "#estimate")}">Get my free estimate</a><a class="line" href="tel:+17789567287">Call (778) 956-7287</a></div></div>{img(2, a["photo"], lazy=False, alt=TILES[a["photo"]][2])}</section>
+{jobs}{facts}<section class="band split asked"><div><h2>Questions about work in {e(a["name"])}</h2><dl>{faq}</dl></div><div>{f'<h2>Read more</h2><ul class="guides">{guides}</ul>' if guides else ""}<h2>What we do in {e(a["name"])}</h2><ul class="others">{does}</ul><h2>Our work in other cities</h2><ul class="others">{near}</ul></div></section>"""
+    page(path, a["title"], a["description"], body, [
+        {"@type": "Service", "@id": f"{SITE}/{path}#service", "name": a["h1"], "description": a["description"], "url": f"{SITE}/{path}", "image": f'{SITE}/portfolio/{a["photo"]}.webp', "provider": {"@id": f"{SITE}/#business"},
+         "serviceType": [SERVICE[x]["name"] for x in a["services"]], "areaServed": {"@type": "City", "name": a["name"], "containedInPlace": {"@type": "AdministrativeArea", "name": "British Columbia"}}}, trail, BUSINESS], a["photo"])
 
 # about
 nav, trail = crumbs(1, [("About", "about")])
@@ -271,7 +304,7 @@ page("about", "About Sahig Design and Construction in Abbotsford, BC", "Sahig st
 <li><h3>Up to 2 years of warranty</h3><p>We warranty our installation for up to 2 years. Terms and conditions apply when the materials aren't from us or our partner supplier. The manufacturer's warranty is separate. Your exact warranty is written in the contract you sign when you go ahead with us.</p></li></ul></section>
 <section class="band facts"><h2>Our mission</h2><p class="lede">To bridge the gap between high-end design and competitive pricing, so homeowners and businesses across the Lower Mainland can enjoy a space that is beautifully designed and professionally built.</p></section>
 <section class="band names"><h2>Our names</h2><p>You may know us as Sahig Floors and More. That is still our legal name, Sahig Floors and More Ltd. We now operate as {NAME}, because design, renovation and building have become a big part of what we do. Some of our reviews mention MCN, which is our company too.</p></section>
-<section class="band split asked"><div><h2>Where we work</h2><p class="lede">{", ".join(CITIES[:-1])} and {CITIES[-1]}.</p></div><div><h2>What we do</h2><ul class="others">{"".join(f'<li><a href="{link(1, "services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)}</ul></div></section>""",
+<section class="band split asked"><div><h2>Where we work</h2><p class="lede">{cities(1)}.</p><p>Choose a linked city to see photos of our work there.</p></div><div><h2>What we do</h2><ul class="others">{"".join(f'<li><a href="{link(1, "services/" + s["slug"])}">{e(s["name"])}</a></li>' for s in SERVICES)}</ul></div></section>""",
      [{"@type": "AboutPage", "@id": f"{SITE}/about#page", "url": f"{SITE}/about", "name": f"About {NAME}", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], "open-plan-kitchen-living-room-renovation")
 
 # book: the page to link from Google, Facebook and Instagram. The form is copied from index.html, so change it there.

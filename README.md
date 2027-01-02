@@ -59,6 +59,7 @@ The homepage has no build step. The blog, About, booking and service pages, `sit
 
 - `build/articles/` holds one file per blog article. Add a file, run the script, and the article gets its page, a card on the blog and a line in the sitemap.
 - `/book` is the page to link from Google, Facebook and Instagram. Its form is copied from `index.html`, so change the form there and run the script.
+- `build/areas.py` holds the city pages. Each needs its own text and real photos from that city.
 - `build/services.py` holds the text of each service page. `pages.css` styles these pages.
 - `lib/app.js` lists which folders and files are public. A new top-level folder has to be added there. `.htaccess` is only for plain hosting without Node; it makes `/blog`, `/about` and `/services/...` work without a trailing slash on Apache or LiteSpeed hosting such as Hostinger.
 

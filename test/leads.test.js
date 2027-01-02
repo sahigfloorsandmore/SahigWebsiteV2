@@ -215,7 +215,7 @@ test('bad requests and spam are not saved', async t => {
 });
 test('pages keep their addresses and private files stay private', async t => {
   const { call } = await site(t);
-  for (const p of ['/', '/blog', '/about', '/book', '/quote.js', '/services', '/services/flooring', '/sitemap.xml', '/admin/leads', '/style.css', '/logo/favicon.svg']) assert.equal((await call('GET', p)).status, 200, p);
+  for (const p of ['/', '/blog', '/about', '/book', '/quote.js', '/services', '/services/flooring', '/areas/surrey', '/areas/north-vancouver', '/areas/burnaby', '/areas/langley', '/sitemap.xml', '/admin/leads', '/style.css', '/logo/favicon.svg']) assert.equal((await call('GET', p)).status, 200, p);
   const r = await call('GET', '/blog/'); assert.equal(r.status, 301); assert.equal(r.headers.get('location'), '/blog');
   assert.equal((await call('GET', '//evil.example/')).headers.get('location'), '/evil.example');
   for (const p of ['/server.js', '/package.json', '/lib/app.js', '/.env', '/.env.example', '/.git/config', '/build/pages.py', '/blog/..%2f..%2fserver.js', '/blog/%2e%2e/server.js', '/README.md', '/nope']) assert.equal((await call('GET', p)).status, 404, p);
