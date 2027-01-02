@@ -1,4 +1,4 @@
-// The estimate form, on the homepage and on /book.
+// The estimate form, on the homepage, /book and /property-managers-realtors, and the bid form on /invite-to-bid.
 const $ = s => document.querySelector(s);
 // Photos for the estimate form. Each is made smaller here first, which also drops the location a phone hides in the file.
 const picker = $('#q-files'), shots = $('#q-photos ul'), photoHint = $('#q-hint'), hintText = photoHint.textContent;
@@ -39,15 +39,15 @@ $('#quote').addEventListener('submit', async e => {
   button.disabled = true; say.textContent = 'Sending...';
   try {
     await reading;
-    const mine = picked;
-    const res = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), photos: mine.length }) });
+    const mine = picked, fields = new FormData(form);
+    const res = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(fields), ...(fields.has('work') && { work: fields.getAll('work') }), photos: mine.length }) });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.success) {
       // The request is safe now. A photo that fails never makes it look lost.
       let missed = 0;
       for (const [i, p] of mine.entries()) { say.textContent = `Sending photo ${i + 1} of ${mine.length}...`; if (!data.photoPass || !await sendPhoto(p, i + 1, data.photoPass)) missed++; }
       form.reset(); picked = []; showShots();
-      say.textContent = 'Thank you. We have your request and will contact you to set up a visit.' + (missed ? ` ${missed === mine.length ? 'Your photos' : `${missed} of your photos`} did not come through. You can email them to admin@sahig.ca.` : '');
+      say.textContent = (form.dataset.thanks || 'Thank you. We have your request and will contact you to set up a visit.') + (missed ? ` ${missed === mine.length ? 'Your photos' : `${missed} of your photos`} did not come through. You can email them to admin@sahig.ca.` : '');
     } else say.textContent = `${data.message || 'Your request did not go through.'} You can also call (778) 956-7287.`;
   } catch { say.textContent = 'Your request did not go through. Please try again, or call (778) 956-7287.'; }
   button.disabled = false;

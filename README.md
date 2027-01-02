@@ -42,7 +42,7 @@ Completed leads leave the current list and stay under Completed. Remove erases a
 | --- | --- |
 | `index.html` | Page text, portfolio, search data |
 | `style.css` | Colours, type, layout |
-| `quote.js` | The estimate form, on the homepage, `/book` and `/property-managers-realtors` |
+| `quote.js` | The estimate form, on the homepage, `/book` and `/property-managers-realtors`, and the bid form on `/invite-to-bid` |
 | `app.js` | Finish picker, portfolio filters and viewer, process steps, map |
 | `scene.js` | The drawing-to-finished-home 3D animation |
 | `portfolio/` | Photos and drawings of projects |
@@ -60,6 +60,7 @@ The homepage has no build step. The blog, About, booking and service pages, `sit
 - `build/articles/` holds one file per blog article. Add a file, run the script, and the article gets its page, a card on the blog and a line in the sitemap.
 - `/book` is the page to link from Google, Facebook and Instagram. Its form is copied from `index.html`, so change the form there and run the script.
 - `/property-managers-realtors` is the page our emails to property managers and realtors link to. Its text is in `build/pages.py` and it uses the same form.
+- `/invite-to-bid` is the page for builders. Its text and form are in `build/pages.py`. `readBid` in `lib/leads.js` reads the answers, and in the database the lead's message starts with `[Bid invitation]`.
 - `build/areas.py` holds the city pages. Each needs its own text and real photos from that city.
 - `build/services.py` holds the text of each service page. `pages.css` styles these pages.
 - `lib/app.js` lists which folders and files are public. A new top-level folder has to be added there. `.htaccess` is only for plain hosting without Node; it makes `/blog`, `/about` and `/services/...` work without a trailing slash on Apache or LiteSpeed hosting such as Hostinger.

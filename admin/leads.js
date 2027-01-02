@@ -23,11 +23,11 @@ function make(tag, props = {}, ...kids) { const e = Object.assign(document.creat
 const when = v => new Date(v).toLocaleString('en-CA', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 // The form puts the business or the kind of space at the start of the message. No mark means Design and Construction.
 function split(l) {
-  const m = /^\[(Residential|Commercial|Sahig Delivery)\]\s*/.exec(l.message || ''), delivery = m?.[1] === 'Sahig Delivery';
-  return { space: delivery ? '' : m?.[1] || '', business: delivery ? 'Delivery' : 'Construction', text: (l.message || '').slice(m?.[0].length || 0) };
+  const m = /^\[(Residential|Commercial|Sahig Delivery|Bid invitation)\]\s*/.exec(l.message || ''), delivery = m?.[1] === 'Sahig Delivery', bid = m?.[1] === 'Bid invitation';
+  return { bid, space: delivery || bid ? '' : m?.[1] || '', business: delivery ? 'Delivery' : 'Construction', text: (l.message || '').slice(m?.[0].length || 0) };
 }
 const BUSINESS = { Construction: 'Design and Construction', Delivery: 'Delivery and Moving' };
-const picked = () => { const b = $('#business').value; return b ? leads.filter(l => split(l).business === b) : leads; };
+const picked = () => { const b = $('#business').value; return b === 'Bid' ? leads.filter(l => split(l).bid) : b ? leads.filter(l => split(l).business === b) : leads; };
 const photoLink = n => `/api/admin/photos/${encodeURIComponent(n)}`;
 function gallery(l) {
   return make('div', { className: 'photos' }, ...photos[l.id].map((n, i) => {
@@ -49,7 +49,7 @@ function draw() {
   if (done) $('#say').textContent += ` ${done} more under Completed.`;
   $('#export').disabled = !some.length;
   $('#list').replaceChildren(...some.map(l => {
-    const { space, business, text } = split(l), pick = make('select');
+    const { bid, space, business, text } = split(l), pick = make('select');
     for (const s of new Set([...STATUSES, l.status])) pick.append(make('option', { value: s, textContent: s, selected: s === l.status }));
     pick.dataset.id = l.id;
     const hand = make('button', { type: 'button', className: 'send', textContent: sent[l.id]?.length ? 'Send again' : 'Send to manager' });
@@ -57,9 +57,9 @@ function draw() {
     const gone = make('button', { type: 'button', className: 'remove', textContent: 'Remove' });
     gone.dataset.id = l.id; gone.setAttribute('aria-label', `Remove ${l.name}`);
     return make('li', { className: l.status === 'New' ? 'new' : '' },
-      make('div', {}, make('p', { className: `firm ${business.toLowerCase()}`, textContent: BUSINESS[business] }), make('h2', { textContent: l.name }), make('time', { dateTime: l.created_at, textContent: when(l.created_at) }),
+      make('div', {}, make('p', { className: `firm ${bid ? 'bid' : business.toLowerCase()}`, textContent: bid ? 'Bid invitation' : BUSINESS[business] }), make('h2', { textContent: l.name }), make('time', { dateTime: l.created_at, textContent: when(l.created_at) }),
         make('a', { href: `tel:${(l.phone || '').replace(/[^\d+]/g, '')}`, textContent: l.phone }), l.email ? make('a', { href: `mailto:${encodeURIComponent(l.email).replace('%40', '@')}`, textContent: l.email }) : make('p', { className: 'via', textContent: 'No email given' })),
-      make('div', {}, make('p', { className: 'need', textContent: [l.service, space].filter(Boolean).join(', ') }), make('p', { className: 'via', textContent: `Prefers ${/mail/i.test(l.contact_method) ? 'email' : 'a phone call'}` }), make('p', { className: 'text', textContent: text || 'No details given.' }), ...(photos[l.id] ? [gallery(l)] : []), ...(sent[l.id] || []).map(s => make('div', { className: 'sent' },
+      make('div', {}, make('p', { className: 'need', textContent: bid ? 'Wants our bid' : [l.service, space].filter(Boolean).join(', ') }), make('p', { className: 'via', textContent: `Prefers ${/mail/i.test(l.contact_method) ? 'email' : 'a phone call'}` }), make('p', { className: 'text', textContent: text || 'No details given.' }), ...(photos[l.id] ? [gallery(l)] : []), ...(sent[l.id] || []).map(s => make('div', { className: 'sent' },
         make('b', { textContent: s.by === 'app' ? `Assigned to ${s.name}` : `Sent to ${s.name}` }), make('br'), make('small', { textContent: `${when(s.at)}${s.by === 'app' ? ', from your email app' : ''}` }), ...(s.notes ? [make('p', { textContent: s.notes })] : [])))),
       make('div', {}, make('label', { textContent: 'Status' }, pick), hand, gone));
   }));
