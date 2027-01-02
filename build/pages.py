@@ -161,7 +161,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="{up}style.css?v=4">
+<link rel="stylesheet" href="{up}style.css?v=5">
 <link rel="stylesheet" href="{up}pages.css?v=5">
 <script type="application/ld+json">{data}</script>
 </head>
