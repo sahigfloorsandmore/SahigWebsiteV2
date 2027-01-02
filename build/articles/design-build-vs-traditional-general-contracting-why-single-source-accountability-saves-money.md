@@ -39,7 +39,7 @@ Building materials and local municipal codes across BC demand precision. Conside
 1. **Moisture Emission Control:** Concrete slab-on-grade homes in Delta, Richmond, or Surrey frequently exhibit high moisture vapor emission rates. Specifying a glue-down hardwood or LVP without testing slab MVER leads to adhesive failure. Design-build contractors test moisture levels before specifying product lines.
 
 ## Streamlining Municipal Permitting from Vancouver to Abbotsford
-Permit processing times vary widely across our region. City of Vancouver or City of Surrey plan reviews can stretch from 8 to 14 weeks for structural alterations. If an independent architect draws plans without consulting a ticketed trade, the city plan checker may reject the submittal due to insufficient structural beam calculations or fire-separation details.
+Permit processing times vary widely across our region. City of Vancouver or City of Surrey plan reviews for structural alterations can take weeks or longer, depending on the project. If an independent architect draws plans without consulting a ticketed trade, the city plan checker may reject the submittal due to insufficient structural beam calculations or fire-separation details.
 
 When we manage a project through our team at Sahig, design documentation is drafted to match the specific requirements of local municipal building departments—whether that is Coquitlam, Maple Ridge, Langley, or North Vancouver. Correct permit submittals mean fewer plan checks, faster approvals, and zero wasted downtime.
 
