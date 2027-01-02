@@ -147,9 +147,9 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}/{picture}">
 <meta name="theme-color" content="#0c0d0b">
-<link rel="icon" href="{up}favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 256x256">
-<link rel="icon" type="image/svg+xml" href="{up}logo/favicon.svg">
-<link rel="apple-touch-icon" href="{up}logo/phone-home-screen-180.png">
+<link rel="icon" href="{up}favicon.ico?v=2" sizes="16x16 24x24 32x32 48x48 64x64 256x256">
+<link rel="icon" type="image/svg+xml" href="{up}logo/favicon.svg?v=2">
+<link rel="apple-touch-icon" href="{up}logo/phone-home-screen-180.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&amp;display=swap">
@@ -160,7 +160,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 <body class="page">
 <a class="skip" href="#main">Skip to the page</a>
 <header>
-  <a class="mark" href="{u()}" aria-label="{NAME}, home"><img src="{up}logo/sahig-wordmark-dark.svg" alt="" width="115" height="34"><span aria-hidden="true">Design<br>and Construction</span></a>
+  <a class="mark" href="{u()}" aria-label="{NAME}, home"><img src="{up}logo/sahig-wordmark-dark.svg?v=3" alt="" width="115" height="34"><span aria-hidden="true">Design<br>and Construction</span></a>
   <nav id="nav" aria-label="Main"><details class="drop"><summary>Services</summary><div>{menu}<a class="every" href="{u("services")}"{here("services")}>See all services</a></div></details><a href="{u("#projects")}">Portfolio</a><a href="{u("blog")}"{here("blog")}>Guides</a><a href="{u("about")}"{here("about")}>About</a></nav>
   <a class="tel" href="tel:+17789567287">(778) 956-7287</a>
   <a class="btn go" href="{form}">Free estimate</a>
@@ -172,7 +172,7 @@ def page(path, title, description, body, graph, image="open-plan-kitchen-living-
 </main>
 <div id="rest">
 {invite}<footer>
-  <div class="who"><img src="{up}logo/sahig-logo-design-and-construction-dark.svg" alt="{NAME}" width="320" height="119" loading="lazy">
+  <div class="who"><img src="{up}logo/sahig-logo-design-and-construction-dark.svg?v=2" alt="{NAME}" width="320" height="119" loading="lazy">
     <p>We draw it, show it to you in 3D, then build it.</p>
     <ul class="social" aria-label="Our profiles"><li><a href="https://www.google.com/maps?cid=2953526309058410965">Google</a></li><li><a href="https://www.facebook.com/profile.php?id=61588266270369">Facebook</a></li><li><a href="https://www.instagram.com/sahigconstruction/">Instagram</a></li><li><a href="https://www.yelp.ca/biz/sahig-floors-and-more-abbotsford">Yelp</a></li></ul></div>
   <nav class="does" aria-labelledby="f-does"><h2 id="f-does">Services</h2><ul>{services}</ul></nav>
@@ -320,7 +320,7 @@ page("book", "Book a Free Visit and Estimate in Abbotsford | Sahig", "Book a fre
 <p>Rather talk? Call <a href="tel:+17789567287">(778) 956-7287</a>, Monday to Friday, 8:00 am to 5:00 pm.</p></div>
 </section>
 <script type="module" src="../quote.js"></script>""",
-     [{"@type": "ContactPage", "@id": f"{SITE}/book#page", "url": f"{SITE}/book", "name": "Book a free visit and estimate", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], "brand/sizes/link-preview-1200x630.png", ask=False)
+     [{"@type": "ContactPage", "@id": f"{SITE}/book#page", "url": f"{SITE}/book", "name": "Book a free visit and estimate", "about": {"@id": f"{SITE}/#business"}}, trail, BUSINESS], "brand/sizes/link-preview-1200x630.png?v=2", ask=False)
 
 # privacy: say only what the site and lead center really do (lib/app.js, lib/leads.js)
 nav, trail = crumbs(1, [("Privacy", "privacy")])
